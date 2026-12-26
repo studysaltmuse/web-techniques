@@ -341,7 +341,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "html",
     "code": "<a class=\"skip-link\" href=\"#main\">本文へスキップ<\/a>\n<header>…<\/header>\n<nav aria-label=\"主要ナビゲーション\">…<\/nav>\n<main id=\"main\" tabindex=\"-1\">\n  <h1>ページの題名<\/h1>\n  <section aria-labelledby=\"worksTitle\">\n    <h2 id=\"worksTitle\">作品棚<\/h2>\n  <\/section>\n<\/main>\n<footer>…<\/footer>",
     "preview": "<style>\n  .skip{position:absolute;left:8px;top:-48px;background:#16283f;color:#fff;padding:10px 16px;border-radius:8px;transition:top .15s}\n  .skip:focus{top:8px}\n  .box{border:1.5px solid #b9c6d8;border-radius:10px;padding:8px 12px;margin:0 0 8px;background:#fff}\n  .box b{font-family:ui-monospace,monospace;font-size:12px;color:#2f5fd0}\n  nav.box{display:flex;gap:14px} nav a{color:#16283f}\n  main.box{background:#eef3fb} footer.box{color:#4a5a70;font-size:13px}\n<\/style>\n<a class=\"skip\" href=\"#pv-main\">本文へスキップ<\/a>\n<header class=\"box\"><b>&lt;header&gt;<\/b> 工房の題名<\/header>\n<nav class=\"box\" aria-label=\"主要ナビゲーション\"><b>&lt;nav&gt;<\/b><a href=\"#pv-main\">作品棚<\/a><a href=\"#pv-main\">ブログ<\/a><\/nav>\n<main class=\"box\" id=\"pv-main\" tabindex=\"-1\"><b>&lt;main&gt;<\/b> ページの本文はここ<\/main>\n<footer class=\"box\"><b>&lt;footer&gt;<\/b> © 工房<\/footer>\n<p class=\"hint\">この枠をクリックして Tab キーを押すと、隠れていたスキップリンクが現れます。<\/p>",
-    "preview_height": 232,
+    "preview_height": 272,
     "note": "h1は1ページに1つ。見出しレベルは見た目ではなく階層で選ぶ（大きさはCSSで調整）。",
     "desc": "header / nav / main / footer のランドマークで骨格を作ると、スクリーンリーダーでも検索エンジンでも構造が伝わる。キーボード利用者のために、本文へ飛ぶスキップリンクを先頭に置く。"
    },
@@ -356,7 +356,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "html",
     "code": "<details name=\"faq\">\n  <summary>送料はいくらですか<\/summary>\n  <p>全国一律500円です。<\/p>\n<\/details>\n<details name=\"faq\">\n  <summary>返品できますか<\/summary>\n  <p>到着後30日以内なら可能です。<\/p>\n<\/details>",
     "preview": "<style>\n  details{border:1.5px solid #b9c6d8;border-radius:12px;background:#fff;margin:0 0 10px;overflow:hidden}\n  summary{cursor:pointer;font-weight:700;padding:14px 16px;list-style:none;display:flex;justify-content:space-between;gap:12px}\n  summary::-webkit-details-marker{display:none}\n  summary::after{content:\"+\";font-size:20px;line-height:1;color:#2f5fd0}\n  details[open ] summary::after{content:\"−\"}\n  details p{margin:0;padding:0 16px 14px;color:#33465e}\n<\/style>\n<details name=\"faq\" open>\n  <summary>送料はいくらですか<\/summary>\n  <p>全国一律500円です。JSなしで開閉でき、キーボードでも操作できます。<\/p>\n<\/details>\n<details name=\"faq\">\n  <summary>返品できますか<\/summary>\n  <p>到着後30日以内なら可能です。name が同じなので、こちらを開くと上が閉じます。<\/p>\n<\/details>\n<p class=\"hint\">見出し行をクリック／タップしてみてください（排他アコーディオン）。<\/p>",
-    "preview_height": 196,
+    "preview_height": 240,
     "note": "summary のデフォルトマーカーは list-style: none と ::-webkit-details-marker で消せるが、開閉が分かる印は必ず残す。",
     "desc": "開閉UIはネイティブの details 要素で十分なことが多い。キーボード操作も開閉状態の通知もブラウザ任せにできる。name 属性を揃えると「1つ開いたら他は閉じる」排他アコーディオンになる。"
    },
@@ -371,7 +371,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "html",
     "code": "<dialog id=\"confirmDialog\" aria-labelledby=\"confirmTitle\">\n  <h2 id=\"confirmTitle\">削除しますか？<\/h2>\n  <p>この操作は取り消せません。<\/p>\n  <form method=\"dialog\">\n    <button value=\"cancel\">やめる<\/button>\n    <button value=\"ok\" autofocus>削除する<\/button>\n  <\/form>\n<\/dialog>\n<script>\n  const dlg = document.getElementById(\"confirmDialog\");\n  openBtn.addEventListener(\"click\", () => dlg.showModal());\n  dlg.addEventListener(\"close\", () => {\n    if (dlg.returnValue === \"ok\") deleteItem();\n  });\n<\/script>",
     "preview": "<style>\n  button{min-height:44px;padding:10px 20px;border-radius:10px;border:1.5px solid #b9c6d8;background:#fff;font-weight:700;cursor:pointer}\n  button.primary{background:#2f5fd0;border-color:#2f5fd0;color:#fff}\n  dialog{border:none;border-radius:16px;padding:24px;max-width:min(90vw,360px);box-shadow:0 18px 48px rgba(10,25,47,.3)}\n  dialog::backdrop{background:rgba(10,25,47,.45)}\n  dialog h2{margin:0 0 8px;font-size:19px} dialog p{margin:0 0 18px;color:#33465e}\n  dialog form{display:flex;gap:10px;justify-content:flex-end}\n  #result{margin-left:12px;font-weight:700;color:#33465e}\n<\/style>\n<button class=\"primary\" id=\"openBtn\" type=\"button\">削除ダイアログを開く<\/button>\n<span id=\"result\" role=\"status\"><\/span>\n<dialog id=\"dlg\" aria-labelledby=\"dlgTitle\">\n  <h2 id=\"dlgTitle\">削除しますか？<\/h2>\n  <p>この操作は取り消せません。Escキーでも閉じられます。<\/p>\n  <form method=\"dialog\">\n    <button value=\"cancel\" autofocus>やめる<\/button>\n    <button value=\"ok\">削除する<\/button>\n  <\/form>\n<\/dialog>\n<script>\n  const dlg = document.getElementById(\"dlg\");\n  document.getElementById(\"openBtn\").addEventListener(\"click\", () => dlg.showModal());\n  dlg.addEventListener(\"close\", () => {\n    document.getElementById(\"result\").textContent =\n      dlg.returnValue === \"ok\" ? \"削除しました（見本）\" : \"やめました\";\n  });\n<\/script>\n<p class=\"hint\">showModal() でフォーカストラップと背面の inert 化までブラウザ任せ。<\/p>",
-    "preview_height": 168,
+    "preview_height": 252,
     "note": "破壊的操作では「やめる」側に autofocus を置く方が安全。::backdrop で背面を暗くできる。",
     "desc": "モーダルは dialog 要素 + showModal() が正解。フォーカストラップ、Escで閉じる、背面の inert 化までブラウザが面倒を見てくれる。自前実装でこれを全部やるのは大変。"
    },
@@ -387,7 +387,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "html",
     "code": "<img\n  src=\"photo-800.jpg\"\n  srcset=\"photo-400.jpg 400w, photo-800.jpg 800w, photo-1600.jpg 1600w\"\n  sizes=\"(max-width: 640px) 100vw, 640px\"\n  width=\"800\" height=\"600\"\n  alt=\"夕日の海と灯台\"\n  loading=\"lazy\" decoding=\"async\">",
     "preview": "<style>\n  figure{margin:0;max-width:420px}\n  img{width:100%;height:auto;display:block;border-radius:12px}\n  figcaption{margin-top:8px;color:#4a5a70;font-size:13.5px}\n<\/style>\n<figure>\n  <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b267'/%3E%3Cstop offset='1' stop-color='%23f4845f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Ccircle cx='400' cy='330' r='90' fill='%23ffe8c2'/%3E%3Cpolygon points='0,600 260,360 520,600' fill='%235b4a68'/%3E%3Cpolygon points='300,600 560,400 800,600' fill='%233e3350'/%3E%3C/svg%3E\" width=\"800\" height=\"600\" alt=\"夕日の山並み（見本イラスト）\" loading=\"lazy\" decoding=\"async\">\n  <figcaption>width / height（800×600）で読み込み前に 4:3 の場所を確保。画像が来ても下の文字が跳ねません。<\/figcaption>\n<\/figure>",
-    "preview_height": 252,
+    "preview_height": 296,
     "note": "alt は「画像が読めない人に何を伝えるか」。装飾画像は alt=\"\" で読み飛ばさせる。ファーストビューの主画像には lazy を付けない。",
     "desc": "srcset / sizes で画面幅に合った画像を渡し、width / height 属性で表示前に場所を確保してレイアウトシフト（CLS）を防ぐ。ファーストビュー外は loading=\"lazy\"。"
    },
@@ -403,7 +403,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "html",
     "code": "<label for=\"email\">メールアドレス<\/label>\n<input id=\"email\" name=\"email\" type=\"email\"\n       autocomplete=\"email\" inputmode=\"email\"\n       placeholder=\"you@example.com\" required>\n\n<label for=\"zip\">郵便番号<\/label>\n<input id=\"zip\" name=\"zip\" type=\"text\"\n       autocomplete=\"postal-code\" inputmode=\"numeric\"\n       pattern=\"[0-9]{3}-[0-9]{4}\" placeholder=\"100-0001\">",
     "preview": "<style>\n  label{display:block;font-weight:700;margin:0 0 6px}\n  input{display:block;width:min(100%,360px);min-height:44px;padding:10px 12px;margin:0 0 16px;\n    font-size:16px;border:1.5px solid #93a7c4;border-radius:10px;background:#fff;color:#16283f}\n  input:focus-visible{outline:3px solid #2f5fd0;outline-offset:2px}\n<\/style>\n<label for=\"pv-email\">メールアドレス<\/label>\n<input id=\"pv-email\" name=\"email\" type=\"email\" autocomplete=\"email\" inputmode=\"email\" placeholder=\"you@example.com\" required>\n<label for=\"pv-zip\">郵便番号<\/label>\n<input id=\"pv-zip\" name=\"zip\" type=\"text\" autocomplete=\"postal-code\" inputmode=\"numeric\" pattern=\"[0-9]{3}-[0-9]{4}\" placeholder=\"100-0001\">\n<p class=\"hint\">ラベルをタップすると欄にフォーカス。文字16pxで iOS の自動ズームも防ぎます。<\/p>",
-    "preview_height": 224,
+    "preview_height": 268,
     "note": "placeholder はラベルの代わりにならない（入力すると消える）。エラーは欄の近くに「何が・どう直すか」を書く。",
     "desc": "label を紐付けるとタップ領域が広がり読み上げも正しくなる。autocomplete で自動入力を効かせ、inputmode でモバイルのキーボードを最適化する。入力欄の文字は16px以上（iOSの自動ズーム防止）。"
    }
@@ -424,7 +424,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": ".grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));\n  gap: 16px;\n}",
     "preview": "<style>\n  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}\n  .card{background:#fff;border:1.5px solid #b9c6d8;border-radius:12px;padding:16px 14px;font-weight:700}\n  .card span{display:block;font-weight:400;font-size:13px;color:#4a5a70;margin-top:4px}\n<\/style>\n<div class=\"grid\">\n  <div class=\"card\">作品 A<span>最小幅180px（見本用に縮小）<\/span><\/div>\n  <div class=\"card\">作品 B<span>入るだけ列を作る<\/span><\/div>\n  <div class=\"card\">作品 C<span>メディアクエリ不要<\/span><\/div>\n  <div class=\"card\">作品 D<span>余りは 1fr で均等割り<\/span><\/div>\n  <div class=\"card\">作品 E<span>gap は12px<\/span><\/div>\n  <div class=\"card\">作品 F<span>狭くなれば1列に<\/span><\/div>\n<\/div>\n<p class=\"hint\">ブラウザの幅を変えると列数が自動で変わります（本番コードは minmax 260px）。<\/p>",
-    "preview_height": 244,
+    "preview_height": 288,
     "note": "min(260px, 100%) にしておくと、260px未満の画面でも横スクロールしない。auto-fit と auto-fill の違いは「空の列を潰すかどうか」。",
     "desc": "メディアクエリなしで「入るだけ列を作る」定番。minmax の下限がカードの最小幅になる。工房の作品棚もこの方式。"
    },
@@ -439,7 +439,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": "/* ど真ん中 */\n.stage { display: grid; place-items: center; min-height: 100dvh; }\n\n/* ヘッダーで右端に押し出す */\n.header { display: flex; align-items: center; gap: 12px; }\n.header .spacer { margin-left: auto; }",
     "preview": "<style>\n  .stage{display:grid;place-items:center;height:118px;border:1.5px dashed #93a7c4;border-radius:12px;background:#fff;margin-bottom:12px}\n  .stage div{background:#2f5fd0;color:#fff;font-weight:700;padding:12px 20px;border-radius:10px}\n  .header{display:flex;align-items:center;gap:12px;background:#16283f;color:#fff;border-radius:12px;padding:12px 16px}\n  .header .spacer{margin-left:auto}\n  .header button{min-height:40px;padding:6px 14px;border-radius:8px;border:1.5px solid #93a7c4;background:transparent;color:#fff;font-weight:700;cursor:pointer}\n<\/style>\n<div class=\"stage\"><div>ど真ん中<\/div><\/div>\n<div class=\"header\"><strong>工房<\/strong><span>作品<\/span><span>ブログ<\/span><span class=\"spacer\"><\/span><button type=\"button\">テーマ<\/button><\/div>\n<p class=\"hint\">上は place-items: center、下は margin-left: auto が右端へ押し出しています。<\/p>",
-    "preview_height": 236,
+    "preview_height": 280,
     "note": "高さは 100vh ではなく 100dvh（モバイルのアドレスバー出入りで跳ねない）。",
     "desc": "上下左右の中央寄せは Grid の place-items: center が最短。Flex の中では margin: auto が「残り空間を全部もらう」ので、片側だけ押し出すレイアウトにも使える。"
    },
@@ -454,7 +454,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": ".layout {\n  display: grid;\n  grid-template-columns: 240px 1fr;\n  gap: 32px;\n  align-items: start; /* これがないと sticky が効かない */\n}\n.toc {\n  position: sticky;\n  top: 24px;\n  max-height: calc(100dvh - 48px);\n  overflow: auto;\n}",
     "preview": "<style>\n  .scroller{height:168px;overflow:auto;border:1.5px solid #b9c6d8;border-radius:12px;background:#fff;padding:14px}\n  .layout{display:grid;grid-template-columns:118px 1fr;gap:18px;align-items:start}\n  .toc{position:sticky;top:0;background:#eef3fb;border-radius:10px;padding:10px 12px;font-size:13.5px}\n  .toc b{display:block;margin-bottom:6px}.toc span{display:block;padding:3px 0;color:#33465e}\n  .body p{margin:0 0 14px;line-height:1.8;color:#33465e}\n<\/style>\n<div class=\"scroller\">\n  <div class=\"layout\">\n    <div class=\"toc\"><b>目次<\/b><span>はじめに<\/span><span>作り方<\/span><span>まとめ<\/span><\/div>\n    <div class=\"body\">\n      <p>この枠の中をスクロールしてみてください。左の目次は sticky で付いてきます。<\/p>\n      <p>親要素（グリッド）の高さの範囲内だけ動くので、本文が終われば一緒に流れ去ります。<\/p>\n      <p>align-items: start を忘れると目次が縦に伸びて、sticky が効かなくなります。<\/p>\n      <p>祖先に overflow: hidden がある場合も壊れるので、効かないときはまずそこを疑います。<\/p>\n      <p>表のヘッダー行や、記事ページのサイドバーでも同じ書き方です。<\/p>\n    <\/div>\n  <\/div>\n<\/div>\n<p class=\"hint\">枠内スクロールで目次が付いてくるのを確認できます。<\/p>",
-    "preview_height": 232,
+    "preview_height": 272,
     "note": "祖先に overflow: hidden があると sticky が壊れる。効かないときはまずそれを疑う。",
     "desc": "position: sticky は「スクロールで付いてくる」要素の正解。目次・サイドバー・表のヘッダーに。親要素の高さの範囲内でだけ動く。"
    },
@@ -468,7 +468,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": ".card-wrap { container-type: inline-size; }\n\n.card { display: grid; gap: 8px; }\n@container (min-width: 480px) {\n  .card { grid-template-columns: 160px 1fr; }\n}",
     "preview": "<style>\n  .controls{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-weight:700}\n  input[type=\"range\"]{flex:1;min-height:44px}\n  .card-wrap{container-type:inline-size}\n  .card{display:grid;gap:8px;background:#fff;border:1.5px solid #b9c6d8;border-radius:14px;padding:14px}\n  .thumb{height:84px;border-radius:10px;background:linear-gradient(135deg,#f7b267,#f4845f)}\n  .card h3{margin:0;font-size:17px}.card p{margin:0;color:#4a5a70;font-size:14px;line-height:1.6}\n  @container (min-width:480px){\n    .card{grid-template-columns:160px 1fr;align-items:center}\n    .thumb{height:100%;min-height:96px}\n  }\n<\/style>\n<div class=\"controls\"><label for=\"w\">置き場所の幅<\/label>\n<input id=\"w\" type=\"range\" min=\"240\" max=\"720\" value=\"640\" step=\"10\">\n<output id=\"wv\" style=\"font-variant-numeric:tabular-nums\">640px<\/output><\/div>\n<div class=\"card-wrap\" id=\"wrap\" style=\"width:640px;max-width:100%\">\n  <article class=\"card\"><div class=\"thumb\" aria-hidden=\"true\"><\/div>\n  <div><h3>同じカード部品<\/h3><p>画面幅ではなく「置かれた場所の幅」で切り替わります。480pxを境に横並び／縦並びが変わります。<\/p><\/div><\/article>\n<\/div>\n<script>\n  const w=document.getElementById(\"w\"),wrap=document.getElementById(\"wrap\"),wv=document.getElementById(\"wv\");\n  w.addEventListener(\"input\",()=>{wrap.style.width=w.value+\"px\";wv.textContent=w.value+\"px\";});\n<\/script>\n<p class=\"hint\">スライダーで幅を変えて、480pxの境目を跨いでみてください。<\/p>",
-    "preview_height": 316,
+    "preview_height": 384,
     "note": "container-type: inline-size を付けた要素は、中身で幅が決まらなくなる。幅は親から与える前提で設計する。",
     "desc": "「画面幅」ではなく「置かれた場所の幅」で切り替える。同じカードを広い棚と狭いサイドバーの両方で使えるようになる。"
    },
@@ -483,7 +483,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": "h1 { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 3rem); }\n.lead { font-size: clamp(1rem, 0.95rem + 0.4vw, 1.125rem); }\n.wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }",
     "preview": "<style>\n  h1{font-size:clamp(1.75rem,1.2rem + 2.5vw,3rem);margin:0 0 8px;line-height:1.25}\n  .lead{font-size:clamp(1rem,.95rem + .4vw,1.125rem);margin:0;color:#33465e;line-height:1.7}\n  .scale{margin-top:14px;display:flex;gap:8px;align-items:flex-end;color:#4a5a70;font-size:12.5px}\n  .bar{background:#2f5fd0;border-radius:4px 4px 0 0;width:34px}\n<\/style>\n<h1>見出しは滑らかに伸縮<\/h1>\n<p class=\"lead\">clamp(最小, 推奨, 最大) なら、メディアクエリの段差なしに画面幅へ追随します。<\/p>\n<div class=\"scale\"><div class=\"bar\" style=\"height:18px\"><\/div>最小28px\n<div class=\"bar\" style=\"height:30px\"><\/div>推奨は vw 連動\n<div class=\"bar\" style=\"height:42px\"><\/div>最大48px<\/div>\n<p class=\"hint\">ブラウザ幅を変えると見出しの大きさが連続的に変わります。<\/p>",
-    "preview_height": 184,
+    "preview_height": 228,
     "note": "推奨値に rem を混ぜるとブラウザの文字拡大にも追随する（vwだけだと拡大が効かない）。",
     "desc": "clamp(最小, 推奨, 最大) で画面幅に応じて滑らかに文字サイズを変える。メディアクエリの段差が消える。"
    }
@@ -503,7 +503,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": ":root {\n  --primary: #2f5fd0;\n  --on-primary: #ffffff;\n  --surface: #fcfcfa;\n  --surface-container: #eef1f6;\n  --on-surface: #16283f;\n  --outline: #c3ccd9;\n  --radius-m: 12px;\n}\n[data-theme=\"dark\"] {\n  --surface: #101826;\n  --surface-container: #1a2436;\n  --on-surface: #e8edf5;\n  --outline: #33415a;\n}\n.button {\n  background: var(--primary);\n  color: var(--on-primary);\n  border-radius: var(--radius-m);\n}",
     "preview": "<style>\n  .demo{--primary:#2f5fd0;--on-primary:#fff;--surface:#fcfcfa;--surface-container:#eef1f6;\n    --on-surface:#16283f;--outline:#c3ccd9;--radius-m:12px;\n    background:var(--surface);color:var(--on-surface);border:1.5px solid var(--outline);\n    border-radius:16px;padding:18px;transition:background .2s,color .2s}\n  .demo[data-theme=\"dark\"]{--surface:#101826;--surface-container:#1a2436;--on-surface:#e8edf5;--outline:#33415a}\n  .demo .inner{background:var(--surface-container);border-radius:var(--radius-m);padding:14px;margin:12px 0}\n  .demo p{margin:0;line-height:1.7}\n  .button{background:var(--primary);color:var(--on-primary);border:none;border-radius:var(--radius-m);\n    min-height:44px;padding:10px 20px;font-weight:700;cursor:pointer}\n  .toggle{margin-left:10px;min-height:44px;padding:10px 16px;border-radius:var(--radius-m);\n    border:1.5px solid var(--outline);background:transparent;color:var(--on-surface);font-weight:700;cursor:pointer}\n<\/style>\n<div class=\"demo\" id=\"demo\">\n  <strong>役割トークンの見本<\/strong>\n  <div class=\"inner\"><p>面（surface）と一段沈んだ面（surface-container）、文字（on-surface）。部品は生hexではなく役割を参照します。<\/p><\/div>\n  <button class=\"button\" type=\"button\">主要ボタン<\/button>\n  <button class=\"toggle\" id=\"themeToggle\" type=\"button\">ダークに切替<\/button>\n<\/div>\n<script>\n  const demo=document.getElementById(\"demo\"),btn=document.getElementById(\"themeToggle\");\n  btn.addEventListener(\"click\",()=>{\n    const dark=demo.dataset.theme!==\"dark\";\n    demo.dataset.theme=dark?\"dark\":\"light\";\n    btn.textContent=dark?\"ライトに切替\":\"ダークに切替\";\n  });\n<\/script>\n<p class=\"hint\">テーマ切替はトークンの差し替えだけ。部品側のCSSは1行も変わりません。<\/p>",
-    "preview_height": 248,
+    "preview_height": 296,
     "note": "角丸も 4/8/12/16/28 のスケールで。子要素の角丸は親以下（同心）にすると締まる。",
     "desc": "色は生hexを散らさず、primary / surface / outline のような「役割」で名前を付ける（DESIGN.md の中核）。テーマ切替はトークンの差し替えだけで済む。"
    },
@@ -518,7 +518,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": ":focus-visible {\n  outline: 3px solid var(--primary);\n  outline-offset: 2px;\n  border-radius: 4px;\n}",
     "preview": "<style>\n  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}\n  button,a.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid #93a7c4;\n    background:#fff;color:#16283f;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}\n  :focus-visible{outline:3px solid #2f5fd0;outline-offset:2px;border-radius:4px}\n  .forced{outline:3px solid #2f5fd0;outline-offset:2px}\n  .caption{font-size:13px;color:#4a5a70;margin-top:8px}\n<\/style>\n<div class=\"row\">\n  <button type=\"button\">ボタン1<\/button>\n  <button type=\"button\">ボタン2<\/button>\n  <a class=\"btn\" href=\"#focus-demo\">リンク<\/a>\n  <button type=\"button\" class=\"forced\">リングの見本<\/button>\n<\/div>\n<p class=\"caption\">右端は常時表示した見本。実際に Tab キーで移動すると、同じリングが順に付きます。<\/p>\n<p class=\"hint\">マウスクリックではリングが出ず、キーボード操作のときだけ出るのが :focus-visible。<\/p>",
-    "preview_height": 196,
+    "preview_height": 240,
     "note": "リングは要素に重ねず offset で外側に。背景色が変わる場所では二重リング（box-shadow併用）で見失わないように。",
     "desc": "マウスクリックでは出さず、キーボード操作のときだけフォーカスリングを出す。outline: none で消すのは禁止（DESIGN.md）。"
    },
@@ -533,7 +533,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": "@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n}",
     "preview": "<style>\n  .track{position:relative;height:64px;border:1.5px solid #b9c6d8;border-radius:12px;background:#fff;overflow:hidden}\n  .dot{position:absolute;top:14px;left:14px;width:36px;height:36px;border-radius:50%;\n    background:#2f5fd0;animation:slide 2.4s ease-in-out infinite alternate}\n  @keyframes slide{to{transform:translateX(min(420px,62vw))}}\n  .reduced .dot{animation:none}\n  button{margin-top:14px;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid #93a7c4;\n    background:#fff;font-weight:700;cursor:pointer}\n  @media (prefers-reduced-motion: reduce){\n    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;\n      transition-duration:.01ms !important;scroll-behavior:auto !important}\n  }\n<\/style>\n<div id=\"stage\">\n  <div class=\"track\"><div class=\"dot\" aria-hidden=\"true\"><\/div><\/div>\n  <button id=\"motionToggle\" type=\"button\" aria-pressed=\"false\">動きを止める（reduce の再現）<\/button>\n<\/div>\n<script>\n  const stage=document.getElementById(\"stage\"),btn=document.getElementById(\"motionToggle\");\n  btn.addEventListener(\"click\",()=>{\n    const on=stage.classList.toggle(\"reduced\");\n    btn.setAttribute(\"aria-pressed\",String(on));\n    btn.textContent=on?\"動きを戻す\":\"動きを止める（reduce の再現）\";\n  });\n<\/script>\n<p class=\"hint\">OSで「視差効果を減らす」を有効にしている人の画面では、最初から止まっています。<\/p>",
-    "preview_height": 204,
+    "preview_height": 248,
     "note": "JS側でも matchMedia(\"(prefers-reduced-motion: reduce)\") を見て、自動再生や大きな移動を止める。",
     "desc": "動きに弱い人のために、アニメーションを止める設定を尊重する。工房の全作品で必須にしている。"
    },
@@ -548,7 +548,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": ".thumb {\n  aspect-ratio: 4 / 3;\n  overflow: hidden;\n  border-radius: 12px;\n}\n.thumb img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  display: block;\n}",
     "preview": "<style>\n  .row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}\n  figure{margin:0;width:150px}\n  .thumb{overflow:hidden;border-radius:12px}\n  .thumb img{width:100%;height:100%;object-fit:cover;display:block}\n  .r43{aspect-ratio:4/3} .r11{aspect-ratio:1/1} .r169{aspect-ratio:16/9;width:210px}\n  figcaption{margin-top:6px;font-size:13px;color:#4a5a70;font-weight:700}\n<\/style>\n<div class=\"row\">\n  <figure><div class=\"thumb r43\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b267'/%3E%3Cstop offset='1' stop-color='%23f4845f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Ccircle cx='400' cy='330' r='90' fill='%23ffe8c2'/%3E%3Cpolygon points='0,600 260,360 520,600' fill='%235b4a68'/%3E%3Cpolygon points='300,600 560,400 800,600' fill='%233e3350'/%3E%3C/svg%3E\" alt=\"夕日の山並み（見本）\"><\/div><figcaption>4 / 3<\/figcaption><\/figure>\n  <figure><div class=\"thumb r11\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b267'/%3E%3Cstop offset='1' stop-color='%23f4845f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Ccircle cx='400' cy='330' r='90' fill='%23ffe8c2'/%3E%3Cpolygon points='0,600 260,360 520,600' fill='%235b4a68'/%3E%3Cpolygon points='300,600 560,400 800,600' fill='%233e3350'/%3E%3C/svg%3E\" alt=\"夕日の山並み（見本）\"><\/div><figcaption>1 / 1<\/figcaption><\/figure>\n  <figure class=\"r169\"><div class=\"thumb\" style=\"aspect-ratio:16/9\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b267'/%3E%3Cstop offset='1' stop-color='%23f4845f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Ccircle cx='400' cy='330' r='90' fill='%23ffe8c2'/%3E%3Cpolygon points='0,600 260,360 520,600' fill='%235b4a68'/%3E%3Cpolygon points='300,600 560,400 800,600' fill='%233e3350'/%3E%3C/svg%3E\" alt=\"夕日の山並み（見本）\"><\/div><figcaption>16 / 9<\/figcaption><\/figure>\n<\/div>\n<p class=\"hint\">同じ画像でも枠の比率に合わせて、歪まずに切り取られて埋まります（object-fit: cover）。<\/p>",
-    "preview_height": 248,
+    "preview_height": 296,
     "note": "人物写真は object-position で顔の位置を指定（例: 50% 30%）。",
     "desc": "サムネイルの枠を比率で固定し、object-fit: cover で歪ませずに埋める。読み込み前後でレイアウトが跳ねない。"
    },
@@ -563,7 +563,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": "/* 1行 */\n.ellipsis {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n/* 3行まで */\n.clamp-3 {\n  display: -webkit-box;\n  -webkit-line-clamp: 3;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}",
     "preview": "<style>\n  .box{border:1.5px solid #b9c6d8;border-radius:12px;background:#fff;padding:14px 16px;margin:0 0 12px;max-width:460px}\n  .label{font-size:12.5px;font-weight:700;color:#2f5fd0;margin:0 0 6px}\n  .ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-weight:700}\n  .clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0;line-height:1.7;color:#33465e}\n<\/style>\n<div class=\"box\"><p class=\"label\">1行省略（ellipsis）<\/p>\n<p class=\"ellipsis\" title=\"工房ループ第42回：星図盤に流星群カードと放射点表示を追加し、ラベルの重なりを回避配置にしました\">工房ループ第42回：星図盤に流星群カードと放射点表示を追加し、ラベルの重なりを回避配置にしました<\/p><\/div>\n<div class=\"box\"><p class=\"label\">3行まで（line-clamp）<\/p>\n<p class=\"clamp-3\">今日はWeb工房ノートのCSS項目にライブプレビューを付けました。コードだけでは分からなかった「実際にどう見えるか」が、その場で触って確かめられるようになります。省略された続きは、詳細画面や title 属性で読めるようにしておくのが約束です。<\/p><\/div>\n<p class=\"hint\">1行省略の全文はホバー（title 属性）で読めます。<\/p>",
-    "preview_height": 224,
+    "preview_height": 276,
     "note": "省略は情報を隠す行為。重要な数値やエラー文には使わない。",
     "desc": "1行省略は3点セット、複数行は line-clamp。どちらも全文は title 属性や詳細画面で読めるようにしておく。"
    },
@@ -577,7 +577,7 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "lang": "css",
     "code": ".carousel {\n  display: flex;\n  gap: 16px;\n  overflow-x: auto;\n  scroll-snap-type: x mandatory;\n  scroll-padding: 16px;\n  padding-bottom: 8px;\n}\n.carousel > * {\n  scroll-snap-align: start;\n  flex: 0 0 min(80%, 320px);\n}",
     "preview": "<style>\n  .carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;\n    scroll-padding:2px;padding:2px 2px 12px}\n  .slide{scroll-snap-align:start;flex:0 0 min(72%,260px);border-radius:14px;padding:20px;\n    color:#fff;min-height:112px}\n  .slide b{font-size:19px}.slide p{margin:8px 0 0;line-height:1.6;font-size:14px}\n  .s1{background:#2f5fd0}.s2{background:#7c3aed}.s3{background:#0e7490}.s4{background:#b45309}.s5{background:#15803d}\n<\/style>\n<div class=\"carousel\" aria-label=\"作品カルーセル（見本）\">\n  <div class=\"slide s1\"><b>星図盤<\/b><p>今夜の空を円盤に描く早見盤。<\/p><\/div>\n  <div class=\"slide s2\"><b>万華鏡<\/b><p>なぞると対称模様が広がる。<\/p><\/div>\n  <div class=\"slide s3\"><b>迷路アトリエ<\/b><p>今日の迷路とタイム競争。<\/p><\/div>\n  <div class=\"slide s4\"><b>色合わせ<\/b><p>伝統色50色の名前当て。<\/p><\/div>\n  <div class=\"slide s5\"><b>音の庭<\/b><p>種をまくと花と音が育つ。<\/p><\/div>\n<\/div>\n<p class=\"hint\">横にスクロール／スワイプすると、スライドの頭でピタッと止まります。<\/p>",
-    "preview_height": 216,
+    "preview_height": 260,
     "note": "キーボードでも辿れるよう、各スライド内のリンクやボタンにフォーカスが当たる構成にする。",
     "desc": "横スクロールのカルーセルは scroll-snap でピタッと止まる。JSのスライダーライブラリなしで十分なことが多い。"
    }
