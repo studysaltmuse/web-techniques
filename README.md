@@ -1,4 +1,4 @@
-# Web工房ノート — HTML / CSS / JS テクニック集
+# Web工房ノート — HTML / CSS / JS / Hono×Deno / bloxd.io テクニック集
 
 Museの工房で実際に使っているHTML/CSS/JavaScriptの書き方の手帖。
 検索・カテゴリ/レベル絞り込み・コードコピー・お気に入り（localStorage）対応。
