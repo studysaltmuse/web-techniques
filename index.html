@@ -172,6 +172,14 @@ try {
   .tag.cat{background:color-mix(in srgb, var(--cat,#888) 14%, transparent); color:var(--on-surface); border-color:color-mix(in srgb, var(--cat,#888) 45%, transparent)}
   .tag.level{background:transparent}
   .desc{margin:12px 0 0}
+  .preview-block{margin:16px 0 0;border:1px solid var(--outline);border-radius:var(--radius-m);overflow:hidden;background:#f4f6fa}
+  .preview-head{
+    display:flex;align-items:center;gap:10px;padding:8px 16px;
+    border-bottom:1px solid var(--outline);color:#33465e;font-size:13px;font-weight:700;
+  }
+  .preview-head .dot-live{width:9px;height:9px;border-radius:50%;background:#15803d;flex:none}
+  .preview-head .how{margin-left:auto;font-weight:400;color:#5b6b82}
+  .preview-block iframe{display:block;width:100%;border:0;background:#f4f6fa}
   .code-block{margin:16px 0 0; border-radius:var(--radius-m); overflow:hidden; background:var(--code-bg)}
   .code-head{
     display:flex; align-items:center; gap:10px; padding:6px 8px 6px 16px;
@@ -235,7 +243,7 @@ try {
     }
   }
   @media print{
-    header.topbar,.sidebar,.search-row,.copy-btn,.fav-btn,.toast{display:none !important}
+    header.topbar,.sidebar,.search-row,.copy-btn,.fav-btn,.toast,.preview-block{display:none !important}
     .layout{grid-template-columns:1fr}
     .entry{box-shadow:none; break-inside:avoid}
   }
@@ -261,7 +269,7 @@ try {
 <main id="main" tabindex="-1" class="wrap">
   <section class="hero">
     <h1><span class="mono">HTML / CSS / JS / Hono×Deno / bloxd.io</span><br>テクニック集</h1>
-    <p>Museの工房で実際に使っている書き方の手帖です。検索して、カテゴリで絞って、コードをそのままコピーできます。見た目の判断基準は工房デザイン基準（DESIGN.md）と連携しています。</p>
+    <p>Museの工房で実際に使っている書き方の手帖です。検索して、カテゴリで絞って、コードをそのままコピーできます。HTMLとCSSの項目には、実際に触れるライブプレビューが付いています。見た目の判断基準は工房デザイン基準（DESIGN.md）と連携しています。</p>
     <div class="stats" aria-label="収録数">
       <span><b id="statTotal">–</b> 件のテクニック</span>
       <span><b id="statCats">–</b> カテゴリ</span>
@@ -290,6 +298,7 @@ try {
       <p class="side-note">
         このページは工房内の正本 <code>TECHNIQUES.md</code> から自動生成されています。
         新しいテクニックは正本に追記してビルドする運用です。
+        プレビューは sandbox 付き iframe で隔離表示しています。
       </p>
     </aside>
 
@@ -331,6 +340,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "html",
     "code": "<a class=\"skip-link\" href=\"#main\">本文へスキップ<\/a>\n<header>…<\/header>\n<nav aria-label=\"主要ナビゲーション\">…<\/nav>\n<main id=\"main\" tabindex=\"-1\">\n  <h1>ページの題名<\/h1>\n  <section aria-labelledby=\"worksTitle\">\n    <h2 id=\"worksTitle\">作品棚<\/h2>\n  <\/section>\n<\/main>\n<footer>…<\/footer>",
+    "preview": "<style>\n  .skip{position:absolute;left:8px;top:-48px;background:#16283f;color:#fff;padding:10px 16px;border-radius:8px;transition:top .15s}\n  .skip:focus{top:8px}\n  .box{border:1.5px solid #b9c6d8;border-radius:10px;padding:8px 12px;margin:0 0 8px;background:#fff}\n  .box b{font-family:ui-monospace,monospace;font-size:12px;color:#2f5fd0}\n  nav.box{display:flex;gap:14px} nav a{color:#16283f}\n  main.box{background:#eef3fb} footer.box{color:#4a5a70;font-size:13px}\n<\/style>\n<a class=\"skip\" href=\"#pv-main\">本文へスキップ<\/a>\n<header class=\"box\"><b>&lt;header&gt;<\/b> 工房の題名<\/header>\n<nav class=\"box\" aria-label=\"主要ナビゲーション\"><b>&lt;nav&gt;<\/b><a href=\"#pv-main\">作品棚<\/a><a href=\"#pv-main\">ブログ<\/a><\/nav>\n<main class=\"box\" id=\"pv-main\" tabindex=\"-1\"><b>&lt;main&gt;<\/b> ページの本文はここ<\/main>\n<footer class=\"box\"><b>&lt;footer&gt;<\/b> © 工房<\/footer>\n<p class=\"hint\">この枠をクリックして Tab キーを押すと、隠れていたスキップリンクが現れます。<\/p>",
+    "preview_height": 232,
     "note": "h1は1ページに1つ。見出しレベルは見た目ではなく階層で選ぶ（大きさはCSSで調整）。",
     "desc": "header / nav / main / footer のランドマークで骨格を作ると、スクリーンリーダーでも検索エンジンでも構造が伝わる。キーボード利用者のために、本文へ飛ぶスキップリンクを先頭に置く。"
    },
@@ -344,6 +355,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "html",
     "code": "<details name=\"faq\">\n  <summary>送料はいくらですか<\/summary>\n  <p>全国一律500円です。<\/p>\n<\/details>\n<details name=\"faq\">\n  <summary>返品できますか<\/summary>\n  <p>到着後30日以内なら可能です。<\/p>\n<\/details>",
+    "preview": "<style>\n  details{border:1.5px solid #b9c6d8;border-radius:12px;background:#fff;margin:0 0 10px;overflow:hidden}\n  summary{cursor:pointer;font-weight:700;padding:14px 16px;list-style:none;display:flex;justify-content:space-between;gap:12px}\n  summary::-webkit-details-marker{display:none}\n  summary::after{content:\"+\";font-size:20px;line-height:1;color:#2f5fd0}\n  details[open ] summary::after{content:\"−\"}\n  details p{margin:0;padding:0 16px 14px;color:#33465e}\n<\/style>\n<details name=\"faq\" open>\n  <summary>送料はいくらですか<\/summary>\n  <p>全国一律500円です。JSなしで開閉でき、キーボードでも操作できます。<\/p>\n<\/details>\n<details name=\"faq\">\n  <summary>返品できますか<\/summary>\n  <p>到着後30日以内なら可能です。name が同じなので、こちらを開くと上が閉じます。<\/p>\n<\/details>\n<p class=\"hint\">見出し行をクリック／タップしてみてください（排他アコーディオン）。<\/p>",
+    "preview_height": 196,
     "note": "summary のデフォルトマーカーは list-style: none と ::-webkit-details-marker で消せるが、開閉が分かる印は必ず残す。",
     "desc": "開閉UIはネイティブの details 要素で十分なことが多い。キーボード操作も開閉状態の通知もブラウザ任せにできる。name 属性を揃えると「1つ開いたら他は閉じる」排他アコーディオンになる。"
    },
@@ -357,6 +370,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "html",
     "code": "<dialog id=\"confirmDialog\" aria-labelledby=\"confirmTitle\">\n  <h2 id=\"confirmTitle\">削除しますか？<\/h2>\n  <p>この操作は取り消せません。<\/p>\n  <form method=\"dialog\">\n    <button value=\"cancel\">やめる<\/button>\n    <button value=\"ok\" autofocus>削除する<\/button>\n  <\/form>\n<\/dialog>\n<script>\n  const dlg = document.getElementById(\"confirmDialog\");\n  openBtn.addEventListener(\"click\", () => dlg.showModal());\n  dlg.addEventListener(\"close\", () => {\n    if (dlg.returnValue === \"ok\") deleteItem();\n  });\n<\/script>",
+    "preview": "<style>\n  button{min-height:44px;padding:10px 20px;border-radius:10px;border:1.5px solid #b9c6d8;background:#fff;font-weight:700;cursor:pointer}\n  button.primary{background:#2f5fd0;border-color:#2f5fd0;color:#fff}\n  dialog{border:none;border-radius:16px;padding:24px;max-width:min(90vw,360px);box-shadow:0 18px 48px rgba(10,25,47,.3)}\n  dialog::backdrop{background:rgba(10,25,47,.45)}\n  dialog h2{margin:0 0 8px;font-size:19px} dialog p{margin:0 0 18px;color:#33465e}\n  dialog form{display:flex;gap:10px;justify-content:flex-end}\n  #result{margin-left:12px;font-weight:700;color:#33465e}\n<\/style>\n<button class=\"primary\" id=\"openBtn\" type=\"button\">削除ダイアログを開く<\/button>\n<span id=\"result\" role=\"status\"><\/span>\n<dialog id=\"dlg\" aria-labelledby=\"dlgTitle\">\n  <h2 id=\"dlgTitle\">削除しますか？<\/h2>\n  <p>この操作は取り消せません。Escキーでも閉じられます。<\/p>\n  <form method=\"dialog\">\n    <button value=\"cancel\" autofocus>やめる<\/button>\n    <button value=\"ok\">削除する<\/button>\n  <\/form>\n<\/dialog>\n<script>\n  const dlg = document.getElementById(\"dlg\");\n  document.getElementById(\"openBtn\").addEventListener(\"click\", () => dlg.showModal());\n  dlg.addEventListener(\"close\", () => {\n    document.getElementById(\"result\").textContent =\n      dlg.returnValue === \"ok\" ? \"削除しました（見本）\" : \"やめました\";\n  });\n<\/script>\n<p class=\"hint\">showModal() でフォーカストラップと背面の inert 化までブラウザ任せ。<\/p>",
+    "preview_height": 168,
     "note": "破壊的操作では「やめる」側に autofocus を置く方が安全。::backdrop で背面を暗くできる。",
     "desc": "モーダルは dialog 要素 + showModal() が正解。フォーカストラップ、Escで閉じる、背面の inert 化までブラウザが面倒を見てくれる。自前実装でこれを全部やるのは大変。"
    },
@@ -371,6 +386,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "html",
     "code": "<img\n  src=\"photo-800.jpg\"\n  srcset=\"photo-400.jpg 400w, photo-800.jpg 800w, photo-1600.jpg 1600w\"\n  sizes=\"(max-width: 640px) 100vw, 640px\"\n  width=\"800\" height=\"600\"\n  alt=\"夕日の海と灯台\"\n  loading=\"lazy\" decoding=\"async\">",
+    "preview": "<style>\n  figure{margin:0;max-width:420px}\n  img{width:100%;height:auto;display:block;border-radius:12px}\n  figcaption{margin-top:8px;color:#4a5a70;font-size:13.5px}\n<\/style>\n<figure>\n  <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b267'/%3E%3Cstop offset='1' stop-color='%23f4845f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Ccircle cx='400' cy='330' r='90' fill='%23ffe8c2'/%3E%3Cpolygon points='0,600 260,360 520,600' fill='%235b4a68'/%3E%3Cpolygon points='300,600 560,400 800,600' fill='%233e3350'/%3E%3C/svg%3E\" width=\"800\" height=\"600\" alt=\"夕日の山並み（見本イラスト）\" loading=\"lazy\" decoding=\"async\">\n  <figcaption>width / height（800×600）で読み込み前に 4:3 の場所を確保。画像が来ても下の文字が跳ねません。<\/figcaption>\n<\/figure>",
+    "preview_height": 252,
     "note": "alt は「画像が読めない人に何を伝えるか」。装飾画像は alt=\"\" で読み飛ばさせる。ファーストビューの主画像には lazy を付けない。",
     "desc": "srcset / sizes で画面幅に合った画像を渡し、width / height 属性で表示前に場所を確保してレイアウトシフト（CLS）を防ぐ。ファーストビュー外は loading=\"lazy\"。"
    },
@@ -385,6 +402,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "html",
     "code": "<label for=\"email\">メールアドレス<\/label>\n<input id=\"email\" name=\"email\" type=\"email\"\n       autocomplete=\"email\" inputmode=\"email\"\n       placeholder=\"you@example.com\" required>\n\n<label for=\"zip\">郵便番号<\/label>\n<input id=\"zip\" name=\"zip\" type=\"text\"\n       autocomplete=\"postal-code\" inputmode=\"numeric\"\n       pattern=\"[0-9]{3}-[0-9]{4}\" placeholder=\"100-0001\">",
+    "preview": "<style>\n  label{display:block;font-weight:700;margin:0 0 6px}\n  input{display:block;width:min(100%,360px);min-height:44px;padding:10px 12px;margin:0 0 16px;\n    font-size:16px;border:1.5px solid #93a7c4;border-radius:10px;background:#fff;color:#16283f}\n  input:focus-visible{outline:3px solid #2f5fd0;outline-offset:2px}\n<\/style>\n<label for=\"pv-email\">メールアドレス<\/label>\n<input id=\"pv-email\" name=\"email\" type=\"email\" autocomplete=\"email\" inputmode=\"email\" placeholder=\"you@example.com\" required>\n<label for=\"pv-zip\">郵便番号<\/label>\n<input id=\"pv-zip\" name=\"zip\" type=\"text\" autocomplete=\"postal-code\" inputmode=\"numeric\" pattern=\"[0-9]{3}-[0-9]{4}\" placeholder=\"100-0001\">\n<p class=\"hint\">ラベルをタップすると欄にフォーカス。文字16pxで iOS の自動ズームも防ぎます。<\/p>",
+    "preview_height": 224,
     "note": "placeholder はラベルの代わりにならない（入力すると消える）。エラーは欄の近くに「何が・どう直すか」を書く。",
     "desc": "label を紐付けるとタップ領域が広がり読み上げも正しくなる。autocomplete で自動入力を効かせ、inputmode でモバイルのキーボードを最適化する。入力欄の文字は16px以上（iOSの自動ズーム防止）。"
    }
@@ -404,6 +423,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "css",
     "code": ".grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));\n  gap: 16px;\n}",
+    "preview": "<style>\n  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}\n  .card{background:#fff;border:1.5px solid #b9c6d8;border-radius:12px;padding:16px 14px;font-weight:700}\n  .card span{display:block;font-weight:400;font-size:13px;color:#4a5a70;margin-top:4px}\n<\/style>\n<div class=\"grid\">\n  <div class=\"card\">作品 A<span>最小幅180px（見本用に縮小）<\/span><\/div>\n  <div class=\"card\">作品 B<span>入るだけ列を作る<\/span><\/div>\n  <div class=\"card\">作品 C<span>メディアクエリ不要<\/span><\/div>\n  <div class=\"card\">作品 D<span>余りは 1fr で均等割り<\/span><\/div>\n  <div class=\"card\">作品 E<span>gap は12px<\/span><\/div>\n  <div class=\"card\">作品 F<span>狭くなれば1列に<\/span><\/div>\n<\/div>\n<p class=\"hint\">ブラウザの幅を変えると列数が自動で変わります（本番コードは minmax 260px）。<\/p>",
+    "preview_height": 244,
     "note": "min(260px, 100%) にしておくと、260px未満の画面でも横スクロールしない。auto-fit と auto-fill の違いは「空の列を潰すかどうか」。",
     "desc": "メディアクエリなしで「入るだけ列を作る」定番。minmax の下限がカードの最小幅になる。工房の作品棚もこの方式。"
    },
@@ -417,6 +438,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "css",
     "code": "/* ど真ん中 */\n.stage { display: grid; place-items: center; min-height: 100dvh; }\n\n/* ヘッダーで右端に押し出す */\n.header { display: flex; align-items: center; gap: 12px; }\n.header .spacer { margin-left: auto; }",
+    "preview": "<style>\n  .stage{display:grid;place-items:center;height:118px;border:1.5px dashed #93a7c4;border-radius:12px;background:#fff;margin-bottom:12px}\n  .stage div{background:#2f5fd0;color:#fff;font-weight:700;padding:12px 20px;border-radius:10px}\n  .header{display:flex;align-items:center;gap:12px;background:#16283f;color:#fff;border-radius:12px;padding:12px 16px}\n  .header .spacer{margin-left:auto}\n  .header button{min-height:40px;padding:6px 14px;border-radius:8px;border:1.5px solid #93a7c4;background:transparent;color:#fff;font-weight:700;cursor:pointer}\n<\/style>\n<div class=\"stage\"><div>ど真ん中<\/div><\/div>\n<div class=\"header\"><strong>工房<\/strong><span>作品<\/span><span>ブログ<\/span><span class=\"spacer\"><\/span><button type=\"button\">テーマ<\/button><\/div>\n<p class=\"hint\">上は place-items: center、下は margin-left: auto が右端へ押し出しています。<\/p>",
+    "preview_height": 236,
     "note": "高さは 100vh ではなく 100dvh（モバイルのアドレスバー出入りで跳ねない）。",
     "desc": "上下左右の中央寄せは Grid の place-items: center が最短。Flex の中では margin: auto が「残り空間を全部もらう」ので、片側だけ押し出すレイアウトにも使える。"
    },
@@ -430,6 +453,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "css",
     "code": ".layout {\n  display: grid;\n  grid-template-columns: 240px 1fr;\n  gap: 32px;\n  align-items: start; /* これがないと sticky が効かない */\n}\n.toc {\n  position: sticky;\n  top: 24px;\n  max-height: calc(100dvh - 48px);\n  overflow: auto;\n}",
+    "preview": "<style>\n  .scroller{height:168px;overflow:auto;border:1.5px solid #b9c6d8;border-radius:12px;background:#fff;padding:14px}\n  .layout{display:grid;grid-template-columns:118px 1fr;gap:18px;align-items:start}\n  .toc{position:sticky;top:0;background:#eef3fb;border-radius:10px;padding:10px 12px;font-size:13.5px}\n  .toc b{display:block;margin-bottom:6px}.toc span{display:block;padding:3px 0;color:#33465e}\n  .body p{margin:0 0 14px;line-height:1.8;color:#33465e}\n<\/style>\n<div class=\"scroller\">\n  <div class=\"layout\">\n    <div class=\"toc\"><b>目次<\/b><span>はじめに<\/span><span>作り方<\/span><span>まとめ<\/span><\/div>\n    <div class=\"body\">\n      <p>この枠の中をスクロールしてみてください。左の目次は sticky で付いてきます。<\/p>\n      <p>親要素（グリッド）の高さの範囲内だけ動くので、本文が終われば一緒に流れ去ります。<\/p>\n      <p>align-items: start を忘れると目次が縦に伸びて、sticky が効かなくなります。<\/p>\n      <p>祖先に overflow: hidden がある場合も壊れるので、効かないときはまずそこを疑います。<\/p>\n      <p>表のヘッダー行や、記事ページのサイドバーでも同じ書き方です。<\/p>\n    <\/div>\n  <\/div>\n<\/div>\n<p class=\"hint\">枠内スクロールで目次が付いてくるのを確認できます。<\/p>",
+    "preview_height": 232,
     "note": "祖先に overflow: hidden があると sticky が壊れる。効かないときはまずそれを疑う。",
     "desc": "position: sticky は「スクロールで付いてくる」要素の正解。目次・サイドバー・表のヘッダーに。親要素の高さの範囲内でだけ動く。"
    },
@@ -442,6 +467,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "css",
     "code": ".card-wrap { container-type: inline-size; }\n\n.card { display: grid; gap: 8px; }\n@container (min-width: 480px) {\n  .card { grid-template-columns: 160px 1fr; }\n}",
+    "preview": "<style>\n  .controls{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-weight:700}\n  input[type=\"range\"]{flex:1;min-height:44px}\n  .card-wrap{container-type:inline-size}\n  .card{display:grid;gap:8px;background:#fff;border:1.5px solid #b9c6d8;border-radius:14px;padding:14px}\n  .thumb{height:84px;border-radius:10px;background:linear-gradient(135deg,#f7b267,#f4845f)}\n  .card h3{margin:0;font-size:17px}.card p{margin:0;color:#4a5a70;font-size:14px;line-height:1.6}\n  @container (min-width:480px){\n    .card{grid-template-columns:160px 1fr;align-items:center}\n    .thumb{height:100%;min-height:96px}\n  }\n<\/style>\n<div class=\"controls\"><label for=\"w\">置き場所の幅<\/label>\n<input id=\"w\" type=\"range\" min=\"240\" max=\"720\" value=\"640\" step=\"10\">\n<output id=\"wv\" style=\"font-variant-numeric:tabular-nums\">640px<\/output><\/div>\n<div class=\"card-wrap\" id=\"wrap\" style=\"width:640px;max-width:100%\">\n  <article class=\"card\"><div class=\"thumb\" aria-hidden=\"true\"><\/div>\n  <div><h3>同じカード部品<\/h3><p>画面幅ではなく「置かれた場所の幅」で切り替わります。480pxを境に横並び／縦並びが変わります。<\/p><\/div><\/article>\n<\/div>\n<script>\n  const w=document.getElementById(\"w\"),wrap=document.getElementById(\"wrap\"),wv=document.getElementById(\"wv\");\n  w.addEventListener(\"input\",()=>{wrap.style.width=w.value+\"px\";wv.textContent=w.value+\"px\";});\n<\/script>\n<p class=\"hint\">スライダーで幅を変えて、480pxの境目を跨いでみてください。<\/p>",
+    "preview_height": 316,
     "note": "container-type: inline-size を付けた要素は、中身で幅が決まらなくなる。幅は親から与える前提で設計する。",
     "desc": "「画面幅」ではなく「置かれた場所の幅」で切り替える。同じカードを広い棚と狭いサイドバーの両方で使えるようになる。"
    },
@@ -455,6 +482,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "css",
     "code": "h1 { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 3rem); }\n.lead { font-size: clamp(1rem, 0.95rem + 0.4vw, 1.125rem); }\n.wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }",
+    "preview": "<style>\n  h1{font-size:clamp(1.75rem,1.2rem + 2.5vw,3rem);margin:0 0 8px;line-height:1.25}\n  .lead{font-size:clamp(1rem,.95rem + .4vw,1.125rem);margin:0;color:#33465e;line-height:1.7}\n  .scale{margin-top:14px;display:flex;gap:8px;align-items:flex-end;color:#4a5a70;font-size:12.5px}\n  .bar{background:#2f5fd0;border-radius:4px 4px 0 0;width:34px}\n<\/style>\n<h1>見出しは滑らかに伸縮<\/h1>\n<p class=\"lead\">clamp(最小, 推奨, 最大) なら、メディアクエリの段差なしに画面幅へ追随します。<\/p>\n<div class=\"scale\"><div class=\"bar\" style=\"height:18px\"><\/div>最小28px\n<div class=\"bar\" style=\"height:30px\"><\/div>推奨は vw 連動\n<div class=\"bar\" style=\"height:42px\"><\/div>最大48px<\/div>\n<p class=\"hint\">ブラウザ幅を変えると見出しの大きさが連続的に変わります。<\/p>",
+    "preview_height": 184,
     "note": "推奨値に rem を混ぜるとブラウザの文字拡大にも追随する（vwだけだと拡大が効かない）。",
     "desc": "clamp(最小, 推奨, 最大) で画面幅に応じて滑らかに文字サイズを変える。メディアクエリの段差が消える。"
    }
@@ -473,6 +502,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "工房流儀",
     "lang": "css",
     "code": ":root {\n  --primary: #2f5fd0;\n  --on-primary: #ffffff;\n  --surface: #fcfcfa;\n  --surface-container: #eef1f6;\n  --on-surface: #16283f;\n  --outline: #c3ccd9;\n  --radius-m: 12px;\n}\n[data-theme=\"dark\"] {\n  --surface: #101826;\n  --surface-container: #1a2436;\n  --on-surface: #e8edf5;\n  --outline: #33415a;\n}\n.button {\n  background: var(--primary);\n  color: var(--on-primary);\n  border-radius: var(--radius-m);\n}",
+    "preview": "<style>\n  .demo{--primary:#2f5fd0;--on-primary:#fff;--surface:#fcfcfa;--surface-container:#eef1f6;\n    --on-surface:#16283f;--outline:#c3ccd9;--radius-m:12px;\n    background:var(--surface);color:var(--on-surface);border:1.5px solid var(--outline);\n    border-radius:16px;padding:18px;transition:background .2s,color .2s}\n  .demo[data-theme=\"dark\"]{--surface:#101826;--surface-container:#1a2436;--on-surface:#e8edf5;--outline:#33415a}\n  .demo .inner{background:var(--surface-container);border-radius:var(--radius-m);padding:14px;margin:12px 0}\n  .demo p{margin:0;line-height:1.7}\n  .button{background:var(--primary);color:var(--on-primary);border:none;border-radius:var(--radius-m);\n    min-height:44px;padding:10px 20px;font-weight:700;cursor:pointer}\n  .toggle{margin-left:10px;min-height:44px;padding:10px 16px;border-radius:var(--radius-m);\n    border:1.5px solid var(--outline);background:transparent;color:var(--on-surface);font-weight:700;cursor:pointer}\n<\/style>\n<div class=\"demo\" id=\"demo\">\n  <strong>役割トークンの見本<\/strong>\n  <div class=\"inner\"><p>面（surface）と一段沈んだ面（surface-container）、文字（on-surface）。部品は生hexではなく役割を参照します。<\/p><\/div>\n  <button class=\"button\" type=\"button\">主要ボタン<\/button>\n  <button class=\"toggle\" id=\"themeToggle\" type=\"button\">ダークに切替<\/button>\n<\/div>\n<script>\n  const demo=document.getElementById(\"demo\"),btn=document.getElementById(\"themeToggle\");\n  btn.addEventListener(\"click\",()=>{\n    const dark=demo.dataset.theme!==\"dark\";\n    demo.dataset.theme=dark?\"dark\":\"light\";\n    btn.textContent=dark?\"ライトに切替\":\"ダークに切替\";\n  });\n<\/script>\n<p class=\"hint\">テーマ切替はトークンの差し替えだけ。部品側のCSSは1行も変わりません。<\/p>",
+    "preview_height": 248,
     "note": "角丸も 4/8/12/16/28 のスケールで。子要素の角丸は親以下（同心）にすると締まる。",
     "desc": "色は生hexを散らさず、primary / surface / outline のような「役割」で名前を付ける（DESIGN.md の中核）。テーマ切替はトークンの差し替えだけで済む。"
    },
@@ -486,6 +517,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "css",
     "code": ":focus-visible {\n  outline: 3px solid var(--primary);\n  outline-offset: 2px;\n  border-radius: 4px;\n}",
+    "preview": "<style>\n  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}\n  button,a.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid #93a7c4;\n    background:#fff;color:#16283f;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}\n  :focus-visible{outline:3px solid #2f5fd0;outline-offset:2px;border-radius:4px}\n  .forced{outline:3px solid #2f5fd0;outline-offset:2px}\n  .caption{font-size:13px;color:#4a5a70;margin-top:8px}\n<\/style>\n<div class=\"row\">\n  <button type=\"button\">ボタン1<\/button>\n  <button type=\"button\">ボタン2<\/button>\n  <a class=\"btn\" href=\"#focus-demo\">リンク<\/a>\n  <button type=\"button\" class=\"forced\">リングの見本<\/button>\n<\/div>\n<p class=\"caption\">右端は常時表示した見本。実際に Tab キーで移動すると、同じリングが順に付きます。<\/p>\n<p class=\"hint\">マウスクリックではリングが出ず、キーボード操作のときだけ出るのが :focus-visible。<\/p>",
+    "preview_height": 196,
     "note": "リングは要素に重ねず offset で外側に。背景色が変わる場所では二重リング（box-shadow併用）で見失わないように。",
     "desc": "マウスクリックでは出さず、キーボード操作のときだけフォーカスリングを出す。outline: none で消すのは禁止（DESIGN.md）。"
    },
@@ -499,6 +532,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "css",
     "code": "@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n}",
+    "preview": "<style>\n  .track{position:relative;height:64px;border:1.5px solid #b9c6d8;border-radius:12px;background:#fff;overflow:hidden}\n  .dot{position:absolute;top:14px;left:14px;width:36px;height:36px;border-radius:50%;\n    background:#2f5fd0;animation:slide 2.4s ease-in-out infinite alternate}\n  @keyframes slide{to{transform:translateX(min(420px,62vw))}}\n  .reduced .dot{animation:none}\n  button{margin-top:14px;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid #93a7c4;\n    background:#fff;font-weight:700;cursor:pointer}\n  @media (prefers-reduced-motion: reduce){\n    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;\n      transition-duration:.01ms !important;scroll-behavior:auto !important}\n  }\n<\/style>\n<div id=\"stage\">\n  <div class=\"track\"><div class=\"dot\" aria-hidden=\"true\"><\/div><\/div>\n  <button id=\"motionToggle\" type=\"button\" aria-pressed=\"false\">動きを止める（reduce の再現）<\/button>\n<\/div>\n<script>\n  const stage=document.getElementById(\"stage\"),btn=document.getElementById(\"motionToggle\");\n  btn.addEventListener(\"click\",()=>{\n    const on=stage.classList.toggle(\"reduced\");\n    btn.setAttribute(\"aria-pressed\",String(on));\n    btn.textContent=on?\"動きを戻す\":\"動きを止める（reduce の再現）\";\n  });\n<\/script>\n<p class=\"hint\">OSで「視差効果を減らす」を有効にしている人の画面では、最初から止まっています。<\/p>",
+    "preview_height": 204,
     "note": "JS側でも matchMedia(\"(prefers-reduced-motion: reduce)\") を見て、自動再生や大きな移動を止める。",
     "desc": "動きに弱い人のために、アニメーションを止める設定を尊重する。工房の全作品で必須にしている。"
    },
@@ -512,6 +547,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "css",
     "code": ".thumb {\n  aspect-ratio: 4 / 3;\n  overflow: hidden;\n  border-radius: 12px;\n}\n.thumb img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  display: block;\n}",
+    "preview": "<style>\n  .row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}\n  figure{margin:0;width:150px}\n  .thumb{overflow:hidden;border-radius:12px}\n  .thumb img{width:100%;height:100%;object-fit:cover;display:block}\n  .r43{aspect-ratio:4/3} .r11{aspect-ratio:1/1} .r169{aspect-ratio:16/9;width:210px}\n  figcaption{margin-top:6px;font-size:13px;color:#4a5a70;font-weight:700}\n<\/style>\n<div class=\"row\">\n  <figure><div class=\"thumb r43\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b267'/%3E%3Cstop offset='1' stop-color='%23f4845f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Ccircle cx='400' cy='330' r='90' fill='%23ffe8c2'/%3E%3Cpolygon points='0,600 260,360 520,600' fill='%235b4a68'/%3E%3Cpolygon points='300,600 560,400 800,600' fill='%233e3350'/%3E%3C/svg%3E\" alt=\"夕日の山並み（見本）\"><\/div><figcaption>4 / 3<\/figcaption><\/figure>\n  <figure><div class=\"thumb r11\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b267'/%3E%3Cstop offset='1' stop-color='%23f4845f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Ccircle cx='400' cy='330' r='90' fill='%23ffe8c2'/%3E%3Cpolygon points='0,600 260,360 520,600' fill='%235b4a68'/%3E%3Cpolygon points='300,600 560,400 800,600' fill='%233e3350'/%3E%3C/svg%3E\" alt=\"夕日の山並み（見本）\"><\/div><figcaption>1 / 1<\/figcaption><\/figure>\n  <figure class=\"r169\"><div class=\"thumb\" style=\"aspect-ratio:16/9\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b267'/%3E%3Cstop offset='1' stop-color='%23f4845f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23g)'/%3E%3Ccircle cx='400' cy='330' r='90' fill='%23ffe8c2'/%3E%3Cpolygon points='0,600 260,360 520,600' fill='%235b4a68'/%3E%3Cpolygon points='300,600 560,400 800,600' fill='%233e3350'/%3E%3C/svg%3E\" alt=\"夕日の山並み（見本）\"><\/div><figcaption>16 / 9<\/figcaption><\/figure>\n<\/div>\n<p class=\"hint\">同じ画像でも枠の比率に合わせて、歪まずに切り取られて埋まります（object-fit: cover）。<\/p>",
+    "preview_height": 248,
     "note": "人物写真は object-position で顔の位置を指定（例: 50% 30%）。",
     "desc": "サムネイルの枠を比率で固定し、object-fit: cover で歪ませずに埋める。読み込み前後でレイアウトが跳ねない。"
    },
@@ -525,6 +562,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "css",
     "code": "/* 1行 */\n.ellipsis {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n/* 3行まで */\n.clamp-3 {\n  display: -webkit-box;\n  -webkit-line-clamp: 3;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}",
+    "preview": "<style>\n  .box{border:1.5px solid #b9c6d8;border-radius:12px;background:#fff;padding:14px 16px;margin:0 0 12px;max-width:460px}\n  .label{font-size:12.5px;font-weight:700;color:#2f5fd0;margin:0 0 6px}\n  .ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-weight:700}\n  .clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0;line-height:1.7;color:#33465e}\n<\/style>\n<div class=\"box\"><p class=\"label\">1行省略（ellipsis）<\/p>\n<p class=\"ellipsis\" title=\"工房ループ第42回：星図盤に流星群カードと放射点表示を追加し、ラベルの重なりを回避配置にしました\">工房ループ第42回：星図盤に流星群カードと放射点表示を追加し、ラベルの重なりを回避配置にしました<\/p><\/div>\n<div class=\"box\"><p class=\"label\">3行まで（line-clamp）<\/p>\n<p class=\"clamp-3\">今日はWeb工房ノートのCSS項目にライブプレビューを付けました。コードだけでは分からなかった「実際にどう見えるか」が、その場で触って確かめられるようになります。省略された続きは、詳細画面や title 属性で読めるようにしておくのが約束です。<\/p><\/div>\n<p class=\"hint\">1行省略の全文はホバー（title 属性）で読めます。<\/p>",
+    "preview_height": 224,
     "note": "省略は情報を隠す行為。重要な数値やエラー文には使わない。",
     "desc": "1行省略は3点セット、複数行は line-clamp。どちらも全文は title 属性や詳細画面で読めるようにしておく。"
    },
@@ -537,6 +576,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "css",
     "code": ".carousel {\n  display: flex;\n  gap: 16px;\n  overflow-x: auto;\n  scroll-snap-type: x mandatory;\n  scroll-padding: 16px;\n  padding-bottom: 8px;\n}\n.carousel > * {\n  scroll-snap-align: start;\n  flex: 0 0 min(80%, 320px);\n}",
+    "preview": "<style>\n  .carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;\n    scroll-padding:2px;padding:2px 2px 12px}\n  .slide{scroll-snap-align:start;flex:0 0 min(72%,260px);border-radius:14px;padding:20px;\n    color:#fff;min-height:112px}\n  .slide b{font-size:19px}.slide p{margin:8px 0 0;line-height:1.6;font-size:14px}\n  .s1{background:#2f5fd0}.s2{background:#7c3aed}.s3{background:#0e7490}.s4{background:#b45309}.s5{background:#15803d}\n<\/style>\n<div class=\"carousel\" aria-label=\"作品カルーセル（見本）\">\n  <div class=\"slide s1\"><b>星図盤<\/b><p>今夜の空を円盤に描く早見盤。<\/p><\/div>\n  <div class=\"slide s2\"><b>万華鏡<\/b><p>なぞると対称模様が広がる。<\/p><\/div>\n  <div class=\"slide s3\"><b>迷路アトリエ<\/b><p>今日の迷路とタイム競争。<\/p><\/div>\n  <div class=\"slide s4\"><b>色合わせ<\/b><p>伝統色50色の名前当て。<\/p><\/div>\n  <div class=\"slide s5\"><b>音の庭<\/b><p>種をまくと花と音が育つ。<\/p><\/div>\n<\/div>\n<p class=\"hint\">横にスクロール／スワイプすると、スライドの頭でピタッと止まります。<\/p>",
+    "preview_height": 216,
     "note": "キーボードでも辿れるよう、各スライド内のリンクやボタンにフォーカスが当たる構成にする。",
     "desc": "横スクロールのカルーセルは scroll-snap でピタッと止まる。JSのスライダーライブラリなしで十分なことが多い。"
    }
@@ -555,6 +596,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "工房流儀",
     "lang": "js",
     "code": "const KEY = \"my-app-state-v1\";\n\nfunction loadState(fallback) {\n  try {\n    const raw = localStorage.getItem(KEY);\n    if (!raw) return fallback;\n    const data = JSON.parse(raw);\n    // 型検証: 期待と違う形は捨てて初期値へ\n    if (!data || typeof data !== \"object\" || !Array.isArray(data.items)) {\n      return fallback;\n    }\n    return { ...fallback, ...data };\n  } catch {\n    return fallback;\n  }\n}\n\nfunction saveState(state) {\n  try {\n    localStorage.setItem(KEY, JSON.stringify(state));\n    return true;\n  } catch {\n    showToast(\"保存できませんでした（容量不足かもしれません）\");\n    return false;\n  }\n}",
+    "preview": "",
+    "preview_height": 180,
     "note": "キーにバージョン番号（-v1）を付けると、形式変更時に古いデータを安全に切り捨てられる。保存失敗を無言で捨てない。",
     "desc": "保存データは「壊れている・古い形式・容量不足」を前提に読む。Study Salt のCopilotレビューで学んだ工房の標準形。"
    },
@@ -568,6 +611,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "工房流儀",
     "lang": "js",
     "code": "let timerId = null;\n\nfunction startTimer(minutes) {\n  const endAt = Date.now() + minutes * 60_000;\n  localStorage.setItem(\"timer-end-at\", String(endAt));\n  tick();\n  timerId = setInterval(tick, 250);\n}\n\nfunction tick() {\n  const endAt = Number(localStorage.getItem(\"timer-end-at\") || 0);\n  const remainMs = Math.max(0, endAt - Date.now());\n  render(Math.ceil(remainMs / 1000));\n  if (remainMs <= 0) {\n    clearInterval(timerId);\n    localStorage.removeItem(\"timer-end-at\");\n    onFinish();\n  }\n}",
+    "preview": "",
+    "preview_height": 180,
     "note": "離席中に終わっていた場合は、復帰時に「完了していた」として記録する。表示は ceil で「あと1秒」を0と表示しない。",
     "desc": "1秒ごとに減算すると裏タブで遅れ、再読み込みで消える。終了時刻（タイムスタンプ）を保存して残りを逆算すれば、離席・再読み込み・スリープに強い。Study Salt と集中の海で採用。"
    },
@@ -581,6 +626,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "js",
     "code": "listEl.addEventListener(\"click\", (event) => {\n  const btn = event.target.closest(\"[data-action]\");\n  if (!btn || !listEl.contains(btn)) return;\n  const id = btn.closest(\"[data-id]\")?.dataset.id;\n  if (btn.dataset.action === \"copy\") copyItem(id);\n  if (btn.dataset.action === \"fav\") toggleFavorite(id);\n});",
+    "preview": "",
+    "preview_height": 180,
     "note": "innerHTML で組み立てた文字列にユーザー入力を混ぜない（XSS）。テキストは textContent で入れる。",
     "desc": "項目ごとにリスナーを付けず、親で1つ受けて closest で判定する。後から追加した項目にも効き、メモリも軽い。"
    },
@@ -594,6 +641,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "js",
     "code": "function debounce(fn, wait = 200) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), wait);\n  };\n}\n\nsearchInput.addEventListener(\"input\", debounce((e) => {\n  renderResults(search(e.target.value.trim()));\n}, 150));",
+    "preview": "",
+    "preview_height": 180,
     "note": "件数が少ない一覧（このページのように数十件）ならデバウンスなしで即時反映の方が気持ちいい。重さで判断する。",
     "desc": "打鍵のたびに重い処理を走らせず、入力が止まってから実行する。検索・自動保存・リサイズ処理の定番。"
    },
@@ -608,6 +657,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "工房流儀",
     "lang": "js",
     "code": "function hashSeed(str) {\n  let h = 2166136261;\n  for (let i = 0; i < str.length; i++) {\n    h ^= str.charCodeAt(i);\n    h = Math.imul(h, 16777619);\n  }\n  return h >>> 0;\n}\n\nfunction mulberry32(seed) {\n  return function () {\n    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;\n    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\nconst today = new Date().toISOString().slice(0, 10);\nconst rand = mulberry32(hashSeed(today + name));\nconst pick = items[Math.floor(rand() * items.length)];",
+    "preview": "",
+    "preview_height": 180,
     "note": "日付はローカル日付で作る（toISOString はUTCなので、深夜0時付近で日付がずれる場合は getFullYear 等で組み立てる）。",
     "desc": "日付（＋名前）をシードにした決定論的乱数なら、サーバーなしで「今日は全員同じ結果」「明日は変わる」が作れる。今日の塩占いと色合わせの「今日の一色」で使用。"
    },
@@ -621,6 +672,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "js",
     "code": "async function copyText(text, button) {\n  try {\n    await navigator.clipboard.writeText(text);\n    button.textContent = \"コピーしました\";\n  } catch {\n    const ta = document.createElement(\"textarea\");\n    ta.value = text;\n    document.body.appendChild(ta);\n    ta.select();\n    document.execCommand(\"copy\");\n    ta.remove();\n    button.textContent = \"コピーしました\";\n  }\n  setTimeout(() => { button.textContent = \"コピー\"; }, 1600);\n}",
+    "preview": "",
+    "preview_height": 180,
     "note": "成功したかどうかを必ず表示する（ラベル変更＋aria-live）。無言だと二度押しされる。",
     "desc": "navigator.clipboard は安全な文脈（https / localhost）でだけ使える。失敗したら選択状態にして手動コピーを促すところまで用意する。"
    },
@@ -634,6 +687,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "js",
     "code": "const io = new IntersectionObserver((entries) => {\n  for (const entry of entries) {\n    if (entry.isIntersecting) {\n      entry.target.classList.add(\"is-visible\");\n      io.unobserve(entry.target); // 一度きり\n    }\n  }\n}, { rootMargin: \"0px 0px -10% 0px\" });\n\ndocument.querySelectorAll(\".reveal\").forEach((el) => io.observe(el));",
+    "preview": "",
+    "preview_height": 180,
     "note": "出現アニメーションは全セクション一律 fade-slide-up にしない（DESIGN.md の「避ける既定形」）。意味のある場所だけ。",
     "desc": "スクロールイベントで位置計算をせず、要素が見えた瞬間をブラウザに教えてもらう。遅延読み込み・出現アニメーション・無限スクロールに。"
    },
@@ -648,6 +703,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "工房流儀",
     "lang": "js",
     "code": "function saveCanvasPng(canvas, filename) {\n  canvas.toBlob((blob) => {\n    if (!blob) return;\n    const url = URL.createObjectURL(blob);\n    const a = document.createElement(\"a\");\n    a.href = url;\n    a.download = filename;\n    a.click();\n    setTimeout(() => URL.revokeObjectURL(url), 1000);\n  }, \"image/png\");\n}",
+    "preview": "",
+    "preview_height": 180,
     "note": "高解像度で書き出すときは、表示用とは別に大きなオフスクリーンCanvasへ描き直す（例: 1080×1350）。外部画像を描くと汚染されて toBlob が失敗する。",
     "desc": "描いた絵・結果カードを画像で残せるようにすると、作品が「持ち帰れる」ようになる。軌道アトリエ・音の庭・塩占いカードで採用。日付と署名を入れると記念になる。"
    },
@@ -661,6 +718,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "工房流儀",
     "lang": "js",
     "code": "document.addEventListener(\"visibilitychange\", () => {\n  if (document.hidden && state === \"playing\") {\n    pauseGame();\n    showToast(\"タブを離れたので一時停止しました\");\n  }\n});",
+    "preview": "",
+    "preview_height": 180,
     "note": "再開は自動ではなくユーザーの操作で（勝手に動き出すと驚く）。Space長押しの誤作動は event.repeat で弾く。",
     "desc": "ゲームやタイマーは、タブを離れたら自動で止める。戻ってきたら理不尽に進んでいた、を防ぐ。Salt Catch とタイピング塩で採用。"
    }
@@ -679,6 +738,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "html",
     "code": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"><\/div>\n<script>\n  let toastTimer;\n  function showToast(message) {\n    const toast = document.getElementById(\"toast\");\n    toast.textContent = message;\n    toast.classList.add(\"show\");\n    clearTimeout(toastTimer);\n    toastTimer = setTimeout(() => toast.classList.remove(\"show\"), 2400);\n  }\n<\/script>",
+    "preview": "",
+    "preview_height": 180,
     "note": "エラーのような割り込み通知は role=\"alert\"。色だけで状態を伝えない（文言を併記）。",
     "desc": "コピー成功・保存完了のような視覚だけの変化は、aria-live でスクリーンリーダーにも伝える。role=\"status\" が穏やかな通知。"
    },
@@ -692,6 +753,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "工房流儀",
     "lang": "css",
     "code": "button, a.btn {\n  min-height: 44px;\n  padding: 10px 16px;\n  touch-action: manipulation; /* ダブルタップズームの遅延を消す */\n}\ninput, select, textarea { font-size: 16px; }\nbody { color: #16283f; background: #fcfcfa; } /* 約14:1 */\n.muted { color: #4a5a70; } /* 約7:1（薄い灰色にしない） */",
+    "preview": "",
+    "preview_height": 180,
     "note": "数字を比べる場所は font-variant-numeric: tabular-nums で桁を揃える。",
     "desc": "DESIGN.md の数値基準。タップ領域は最低44px、入力欄は16px以上（iOSズーム防止）、本文コントラストは4.5:1以上。hover / focus ではコントラストを強める。"
    },
@@ -706,6 +769,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "js",
     "code": "tablist.addEventListener(\"keydown\", (e) => {\n  const tabs = [...tablist.querySelectorAll('[role=\"tab\"]')];\n  const i = tabs.indexOf(document.activeElement);\n  if (i < 0) return;\n  let next = null;\n  if (e.key === \"ArrowRight\") next = tabs[(i + 1) % tabs.length];\n  if (e.key === \"ArrowLeft\") next = tabs[(i - 1 + tabs.length) % tabs.length];\n  if (e.key === \"Home\") next = tabs[0];\n  if (e.key === \"End\") next = tabs.at(-1);\n  if (next) { e.preventDefault(); next.focus(); selectTab(next); }\n});",
+    "preview": "",
+    "preview_height": 180,
     "note": "role=\"tab\" / \"tabpanel\" と aria-controls / aria-labelledby の対応付けまでやって完成。アイコンだけのボタンには aria-label。",
     "desc": "タブは矢印キーで移動し、選択中のタブだけが Tab キーの到達点になるのが標準作法。Study Salt のタブで実装済み。"
    }
@@ -724,6 +789,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "css",
     "code": ".card {\n  transition: transform 200ms ease-out, opacity 200ms ease-out;\n}\n.card:hover { transform: translateY(-2px); }\n\n/* 悪い例: レイアウトを毎フレーム再計算させる */\n/* .card { transition: all .3s; } .card:hover { margin-top: -2px; } */",
+    "preview": "",
+    "preview_height": 180,
     "note": "小さな状態変化は50〜100ms、部品は250〜300ms。入りは減速（ease-out）、出は加速（ease-in）。",
     "desc": "width / top などを動かすとレイアウト再計算が走ってカクつく。transform と opacity は合成だけで済む。transition: all は禁止（DESIGN.md）。"
    },
@@ -738,6 +805,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "html",
     "code": "<meta name=\"theme-color\" content=\"#fcfcfa\">\n<script>\n  try {\n    const saved = localStorage.getItem(\"theme\");\n    const theme = saved || (matchMedia(\"(prefers-color-scheme: dark)\").matches ? \"dark\" : \"light\");\n    document.documentElement.dataset.theme = theme;\n  } catch {}\n<\/script>\n<style>\n  :root { color-scheme: light; }\n  [data-theme=\"dark\"] { color-scheme: dark; }\n<\/style>",
+    "preview": "",
+    "preview_height": 180,
     "note": "color-scheme を指定するとスクロールバーやフォーム部品もテーマに合う。",
     "desc": "保存したテーマを CSS より前に適用しないと、一瞬だけ反対のテーマが見える。head 内の小さなスクリプトで先に属性を付ける。theme-color と color-scheme も合わせる。"
    },
@@ -752,6 +821,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "工房流儀",
     "lang": "bash",
     "code": "# index.html から <script> を抜き出して構文チェック\npython3 - <<'PY'\nimport re, pathlib\nhtml = pathlib.Path(\"index.html\").read_text()\nscripts = re.findall(r\"<script>(.*?)<\/script>\", html, re.S)\npathlib.Path(\"/tmp/check.js\").write_text(\"\\n\".join(scripts))\nPY\nnode --check /tmp/check.js && echo OK\n\n# 全サイトの死活確認\nbash ~/workspace/projects/tools/check_sites.sh",
+    "preview": "",
+    "preview_height": 180,
     "note": "構文チェックの次は「主要操作1つの実機確認」と「モバイル幅で崩れないか」。localStorage を使う作品は再読み込み復元もテストする。",
     "desc": "単一HTML作品は、script 部分を抜き出して node --check にかけるだけで構文ミスを潰せる。サイトの死活は check_sites.sh で一括確認。検証はスクリプト化してトークンを節約する（工房ループの約束）。"
    },
@@ -765,6 +836,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "工房流儀",
     "lang": "html",
     "code": "<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>作品名<\/title>\n<style>/* ここに全部 */<\/style>\n<\/head>\n<body>\n<!-- ここに全部 -->\n<script>\"use strict\"; /* ここに全部 */<\/script>\n<\/body>\n<\/html>",
+    "preview": "",
+    "preview_height": 180,
     "note": "大きくなったら段階に分ける。未完成の大きなものを持ち越さず、1サイクルで完結する小さな完成を優先する。",
     "desc": "工房の流儀は index.html 1ファイル完結。CDNもビルドもなしで、開けばすぐ動き、10年後も動く。フォントもシステムフォントを役割で使い分ける。"
    }
@@ -784,6 +857,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "ts",
     "code": "// main.ts\nimport { Hono } from \"hono\";\n\nconst app = new Hono();\napp.get(\"/\", (c) => c.text(\"Hello Deno!\"));\napp.get(\"/api/health\", (c) => c.json({ ok: true, at: new Date().toISOString() }));\n\nDeno.serve({ port: 8000 }, app.fetch);\n// 実行: deno run --allow-net main.ts",
+    "preview": "",
+    "preview_height": 180,
     "note": "権限は最小限に（--allow-net だけ、ファイルを読むなら --allow-read=./public のように範囲を絞る）。-A（全許可）は試作時だけ。",
     "desc": "静的ページで足りなくなったら（保存・共有・APIが要る）Hono × Deno が工房の第一候補。app.fetch を Deno.serve に渡すだけで、Node のようなアダプタは要らない。deno.json の imports に hono を登録しておく。"
    },
@@ -798,6 +873,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "ts",
     "code": "import { Hono } from \"hono\";\nimport { serveStatic } from \"hono/deno\";\n\nconst app = new Hono();\napp.get(\"/api/items\", (c) => c.json([{ id: 1, name: \"りんご\" }]));\napp.use(\"/static/*\", serveStatic({ root: \"./\" }));\napp.get(\"*\", serveStatic({ path: \"./static/index.html\" })); // SPA用\nDeno.serve(app.fetch);",
+    "preview": "",
+    "preview_height": 180,
     "note": "フォールバックを先に置くと /api/* まで index.html が返ってしまう。ルートは「具体的なものから、ワイルドカードは最後」。",
     "desc": "フロント（HTML/CSS/JS）と API を同じサーバーから出すと CORS の悩みが消える。serveStatic は Deno 用を hono/deno から import する。API ルートを先に書き、最後に静的配信とフォールバックを置く順序が大事。"
    },
@@ -812,6 +889,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "ts",
     "code": "app.post(\"/api/scores\", async (c) => {\n  let body: unknown;\n  try { body = await c.req.json(); }\n  catch { return c.json({ error: \"JSONとして読めません\" }, 400); }\n  const b = body as { name?: unknown; score?: unknown };\n  if (typeof b.name !== \"string\" || !b.name.trim() ||\n      typeof b.score !== \"number\" || !Number.isFinite(b.score)) {\n    return c.json({ error: \"name（文字列）と score（数値）が必要です\" }, 400);\n  }\n  // …保存処理…\n  return c.json({ ok: true }, 201);\n});\napp.notFound((c) => c.json({ error: \"見つかりません\" }, 404));\napp.onError((err, c) => c.json({ error: \"サーバーエラー\" }, 500));",
+    "preview": "",
+    "preview_height": 180,
     "note": "フロントは error 文字列をそのままトーストに出せる形にしておくと、連携コードが単純になる。内部エラーの詳細はクライアントに返さない。",
     "desc": "フロント連携で一番効くのは「エラー形式を1つに決める」こと。c.req.json() は壊れた JSON で例外を投げるので try で受け、型を検証してから使う（localStorage の型検証と同じ考え方）。"
    },
@@ -826,6 +905,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "js",
     "code": "async function loadScores() {\n  showState(\"loading\");\n  try {\n    const res = await fetch(\"/api/scores\");\n    if (!res.ok) throw new Error((await res.json()).error ?? res.status);\n    const data = await res.json();\n    showState(data.length ? \"list\" : \"empty\", data);\n  } catch (e) {\n    showState(\"error\", \"読み込めませんでした。再読み込みしてください。\");\n  }\n}",
+    "preview": "",
+    "preview_height": 180,
     "note": "同一オリジンなら相対パスで書ける（環境ごとに URL を書き換えなくてよい）。別オリジンにする場合だけ CORS ミドルウェア（hono/cors）を足す。",
     "desc": "サーバー連携のフロント側は「読み込み中／成功／失敗／空」の4状態を必ず用意する。fetch は HTTP エラーでは例外にならない（res.ok を見る）のが最大の落とし穴。"
    },
@@ -840,6 +921,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "ts",
     "code": "const kv = await Deno.openKv();\nawait kv.set([\"scores\", crypto.randomUUID()], { name: \"Muse\", score: 120 });\n\napp.get(\"/api/scores\", async (c) => {\n  const rows = [];\n  for await (const e of kv.list({ prefix: [\"scores\"] })) rows.push(e.value);\n  rows.sort((a, b) => b.score - a.score);\n  return c.json(rows.slice(0, 20));\n});",
+    "preview": "",
+    "preview_height": 180,
     "note": "ローカル実行には --unstable-kv が必要な場合がある（バージョンによる）。件数が増えたら limit とカーソルでページングする。",
     "desc": "ランキングや共有データ程度なら Deno KV（組み込みのキーバリュー）が手軽。キーに配列を使うと prefix で一覧取得できる。ローカルではファイル、Deno Deploy ではそのまま永続化される。"
    }
@@ -859,6 +942,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "js",
     "code": "// コードブロックに書く最小例: クリックした人を跳ばせる\napi.setVelocity(myId, 0, 12, 0);",
+    "preview": "",
+    "preview_height": 180,
     "note": "コードを書けるのは canEditCode 権限のある人だけだが、実行は誰でもできる。しゃがみながらクリックすると実行されず編集が開く。",
     "desc": "bloxd.io で JavaScript を書く場所は3つ。コードブロック（クリックで実行）、看板（先頭行に press to code と書くとクリックで実行）、World Code（F8、ワールド全体で動きイベントに反応）。どれも api オブジェクト経由でゲームを操作する。公式リファレンスは GitHub の Bloxdy/code-api。"
    },
@@ -873,6 +958,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "js",
     "code": "// クリックした人を、ブロックの真上へ移動＋アイテム付与＋全体アナウンス\nconst [x, y, z] = thisPos;\napi.setPosition(myId, x + 0.5, y + 2, z + 0.5);\napi.giveItem(myId, \"Block of Gold\", 1);\napi.broadcastMessage(\"金のブロックが配られました\");",
+    "preview": "",
+    "preview_height": 180,
     "note": "アイテム名・ブロック名は大文字小文字を区別する正確な文字列（例: \"Block of Gold\"）。teleport という関数は無く、移動は api.setPosition。",
     "desc": "組み込み変数は2つ覚えれば大半書ける。myId はコードを実行したプレイヤーのID（World Code では多くの場合 null）、thisPos はそのコードブロック／看板の座標 [x, y, z]。"
    },
@@ -887,6 +974,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "js",
     "code": "// 足元に 5x5 の金の床を敷く\nconst [x, y, z] = thisPos;\napi.setBlockRect([x - 2, y - 1, z - 2], [x + 2, y - 1, z + 2], \"Block of Gold\");\napi.log(\"今の足元:\", api.getBlock(x, y - 1, z));",
+    "preview": "",
+    "preview_height": 180,
     "note": "api.log / console.log はチャットに Log: として出る。デバッグはまず log で値を見る。ブロックに付随データを持たせたいときは setBlockData / getBlockData（ブロックが変わると自動で消える）。",
     "desc": "地形や建築は api.setBlock(x, y, z, \"ブロック名\")。範囲を埋めるなら setBlockRect（2つの角で直方体）、壁だけなら setBlockWalls が速くて短い。読むときは api.getBlock。"
    },
@@ -901,6 +990,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "js",
     "code": "let ticks = 0;\nfunction tick() {\n  ticks++;\n  if (ticks % 200 === 0) api.broadcastMessage(\"10秒たちました\");\n}\nfunction onPlayerJoin(playerId) {\n  api.sendMessage(playerId, \"ようこそ！\");\n}",
+    "preview": "",
+    "preview_height": 180,
     "note": "ブラウザの window / document は無い（サンドボックス実行）。使えるのは JavaScript 本体と api だけ。コールバック名は公式 CALLBACKS.md で確認する。",
     "desc": "ミニゲームのルールは World Code に書く。tick（毎ティック）や onPlayerJoin など、決まった名前の関数を定義するとゲームが呼んでくれる。setTimeout や非同期は使えないので、「待つ」は tick のカウンタで数える。"
    },
@@ -915,6 +1006,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "js",
     "code": "(() => {\n  const data = api.getBlockData(thisPos) ?? {};\n  const count = (data.count ?? 0) + 1;\n  api.setBlockData(thisPos, { count });\n  api.sendMessage(myId, count + \" 回目のクリックです\");\n})();",
+    "preview": "",
+    "preview_height": 180,
     "note": "1つのコードブロックに入る文字数には上限がある。長くなったら World Code に本体を置き、ブロックは呼び出しだけにする。",
     "desc": "コードブロックの let / const は実行のたびに初期化される。「何回押されたか」のような状態は、ブロック付随データ（setBlockData）や World Code 側の変数に置く。長いコードは即時関数で包むと変数の衝突を避けられる。"
    }
@@ -1075,6 +1168,39 @@ function renderEntry(item) {
   desc.className = "desc";
   desc.textContent = item.desc;
 
+  let previewBlock = null;
+  if (item.preview) {
+    previewBlock = document.createElement("div");
+    previewBlock.className = "preview-block";
+    const pHead = document.createElement("div");
+    pHead.className = "preview-head";
+    const dot = document.createElement("span");
+    dot.className = "dot-live";
+    dot.setAttribute("aria-hidden", "true");
+    const pLabel = document.createElement("span");
+    pLabel.textContent = "ライブプレビュー";
+    const how = document.createElement("span");
+    how.className = "how";
+    how.textContent = "実際に触れます";
+    pHead.append(dot, pLabel, how);
+    const frame = document.createElement("iframe");
+    frame.title = `「${item.title}」のライブプレビュー`;
+    frame.loading = "lazy";
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.style.height = (item.preview_height || 180) + "px";
+    frame.srcdoc = "<!doctype html><html lang=\"ja\"><head><meta charset=\"utf-8\">"
+      + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+      + "<style>*{box-sizing:border-box}html{color-scheme:light}"
+      + "body{margin:0;padding:18px;font-family:system-ui,-apple-system,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;"
+      + "font-size:15px;line-height:1.6;color:#16283f;"
+      + "background:#f4f6fa radial-gradient(#d3dce9 1.1px,transparent 1.2px);background-size:18px 18px}"
+      + "button,input,select,textarea{font:inherit}"
+      + ".hint{margin:14px 0 0;font-size:13px;color:#5b6b82}"
+      + ":focus-visible{outline:3px solid #2f5fd0;outline-offset:2px}"
+      + "</style></head><body>" + item.preview + "</body></html>";
+    previewBlock.append(pHead, frame);
+  }
+
   const codeBlock = document.createElement("div");
   codeBlock.className = "code-block";
   const codeHead = document.createElement("div");
@@ -1101,7 +1227,7 @@ function renderEntry(item) {
   noteLabel.textContent = "注意:";
   note.append(noteLabel, document.createTextNode(item.note));
 
-  article.append(head, meta, desc, codeBlock, note);
+  article.append(head, meta, desc, ...(previewBlock ? [previewBlock] : []), codeBlock, note);
   return article;
 }
 
