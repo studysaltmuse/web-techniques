@@ -599,6 +599,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 300,
     "note": ":has() は引数に複雑なセレクタを書くほど再計算が重くなる。対象はカードや欄など小さな範囲に絞る。古いブラウザ向けには、強調が無くても意味が通る作りにしておく（装飾の上乗せとして使う）。",
     "desc": "「チェックされたカード全体を光らせる」「入力エラーがある欄の枠を赤くする」ような親側の装飾は、昔はJSでクラスを付け替えた。今は :has() でCSSだけに書ける。選択肢カード、フォームの状態表示、空一覧の案内切り替えに効く。"
+   },
+   {
+    "title": "writing-mode で縦書きの版面を作る",
+    "tags": [
+     "writing-mode",
+     "vertical",
+     "japanese",
+     "genko"
+    ],
+    "level": "応用",
+    "lang": "css",
+    "code": ".genko {\n  writing-mode: vertical-rl;   /* 上→下、行は右→左 */\n  text-orientation: upright;   /* 英数字も立たせる（寝かせるなら sideways） */\n  line-height: 2;              /* 行間＝マスの列の間隔 */\n  letter-spacing: .12em;\n  font-family: \"Hiragino Mincho ProN\", \"Yu Mincho\", serif;\n}\n/* 数字や英単語だけ横に寝かせたいとき */\n.genko .tate { text-combine-upright: all; }  /* 12 のような2桁を1マスに */",
+    "preview": "<style>\n  .sheet{display:flex;justify-content:center;background:#f7f1e3;border:1.5px solid #d8c9a3;border-radius:10px;padding:18px 10px}\n  .genko{writing-mode:vertical-rl;text-orientation:upright;height:230px;line-height:2.1;letter-spacing:.14em;\n    font-family:\"Hiragino Mincho ProN\",\"Yu Mincho\",serif;font-size:17px;color:#33302a}\n  .genko .tate{text-combine-upright:all;color:#b3402a;font-weight:700}\n<\/style>\n<div class=\"sheet\"><p class=\"genko\">工房の朝は、まず昨日の続きを開くことから始まる。<span class=\"tate\">12<\/span>月の空は澄んで、紙飛行機はよく飛んだ。次に作るものの種は、いつも昨日の失敗の中にある。<\/p><\/div>\n<p class=\"hint\">右の行から左へ読みます。朱の「12」は text-combine-upright で1マスに収めた縦中横です。<\/p>",
+    "preview_height": 300,
+    "note": "縦書きでは width と height の意味が入れ替わる感覚になる（行の長さは height で決まる）。スクロールは横方向になるので、はみ出しは overflow-x で受ける。句読点・閉じ括弧の禁則処理はブラウザ任せだと行頭に来ることがある（原稿帖の残課題）。",
+    "desc": "原稿帖で使った型。writing-mode: vertical-rl を付けると、テキストは上から下へ流れ、行は右から左へ進む日本語の縦組みになる。原稿用紙・短冊・背表紙のような「和の版面」はこれだけで作れる。横書きのUIの中に縦書きの面を1つ置くと、それ自体が大胆さの1か所になる。"
    }
   ]
  },
@@ -774,6 +790,38 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 180,
     "note": "保存値は型検証つきで読む（last が日付形式か、streak が正の整数か）。「今日まだやっていない」表示では、昨日まで続いていれば streak をそのまま見せ、2日空いたら 0 として扱うと自然。",
     "desc": "「今日のお題を何日連続で解いたか」は、ミリ秒の差で計算すると夏時間や月末・年末でずれやすい。ローカル日付を YYYY-MM-DD 文字列にし、「昨日の文字列」と比べるのが安全。昨日は Date に日を引いてから文字列化すれば、月末・年末跨ぎもブラウザが処理してくれる。"
+   },
+   {
+    "title": "状態をURLハッシュに畳んでリンクで渡す",
+    "tags": [
+     "url-hash",
+     "share",
+     "base64url",
+     "state"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "function encodeState(state) {\n  const bytes = new TextEncoder().encode(JSON.stringify(state));\n  let bin = \"\";\n  bytes.forEach(b => bin += String.fromCharCode(b));\n  return btoa(bin).replaceAll(\"+\", \"-\").replaceAll(\"/\", \"_\").replace(/=+$/, \"\");\n}\nfunction decodeState(hash) {\n  try {\n    const b64 = hash.replaceAll(\"-\", \"+\").replaceAll(\"_\", \"/\");\n    const bin = atob(b64 + \"=\".repeat((4 - b64.length % 4) % 4));\n    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));\n    return JSON.parse(new TextDecoder().decode(bytes));\n  } catch { return null; }   // 壊れていたら null、呼び出し側で棄却\n}\n// 渡す: location.hash = encodeState(state) をコピーしてもらう\n// 受ける: const got = decodeState(location.hash.slice(1));\n//         if (got && isValidState(got)) apply(got);  // 型・範囲検証は必須",
+    "preview": "<style>\n  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}\n  input{flex:1;min-width:160px;font-size:16px;padding:10px 12px;border:1.5px solid #b9c6d8;border-radius:8px}\n  button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;cursor:pointer;min-height:44px}\n  code{display:block;word-break:break-all;background:#eef3fb;border-radius:8px;padding:10px 12px;font-size:12.5px}\n<\/style>\n<div class=\"row\"><input id=\"pv-name\" value=\"朝の段取り\" aria-label=\"渡す名前\"><button id=\"pv-enc\" type=\"button\">ハッシュに畳む<\/button><button id=\"pv-dec\" type=\"button\">開いて戻す<\/button><\/div>\n<code id=\"pv-out\">#…<\/code>\n<p class=\"hint\" id=\"pv-msg\">「ハッシュに畳む」で状態がURLに載る形になり、「開いて戻す」で復元します。日本語もそのまま往復します。<\/p>\n<script>\n  const enc = s => { const b = new TextEncoder().encode(JSON.stringify(s)); let bin = \"\";\n    b.forEach(x => bin += String.fromCharCode(x));\n    return btoa(bin).replaceAll(\"+\",\"-\").replaceAll(\"/\",\"_\").replace(/=+$/,\"\"); };\n  const dec = h => { try { const b64 = h.replaceAll(\"-\",\"+\").replaceAll(\"_\",\"/\");\n    const bin = atob(b64 + \"=\".repeat((4 - b64.length % 4) % 4));\n    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); }\n    catch { return null; } };\n  let hash = \"\";\n  document.getElementById(\"pv-enc\").onclick = () => {\n    hash = enc({ title: document.getElementById(\"pv-name\").value, items: [\"起きる\",\"朝ごはん\"] });\n    document.getElementById(\"pv-out\").textContent = \"#\" + hash;\n    document.getElementById(\"pv-msg\").textContent = \"この # 以降を付けたリンクを渡せば、相手の画面に同じ状態が開きます。\";\n  };\n  document.getElementById(\"pv-dec\").onclick = () => {\n    const got = dec(hash);\n    document.getElementById(\"pv-msg\").textContent = got\n      ? \"復元できました: \" + got.title + \"（\" + got.items.join(\" → \") + \"）\"\n      : \"まだ畳んでいません。先に「ハッシュに畳む」を押してください。\";\n  };\n<\/script>",
+    "preview_height": 300,
+    "note": "ハッシュはサーバーへ送られないので個人情報向きではないが、URLは履歴や共有先に残る。入れるのは渡してよい状態だけ。長くなりすぎる状態（数KB超）はリンクが切れやすいので、項目数に上限を付けて検証で弾く。",
+    "desc": "精算帖の帳面・段取り帖の時刻表で使った型。サーバーなしで「今の状態そのもの」を相手に渡せる。JSONをUTF-8バイト列にして base64url 化し、# の後ろに付ける。開いた側は復号して、型と範囲を検証してから取り込む（改ざん・壊れたリンクは棄却）。"
+   },
+   {
+    "title": "世代番号で古いタイマーの結果を捨てる",
+    "tags": [
+     "timer",
+     "race-condition",
+     "generation",
+     "async"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "let generation = 0;\n\nfunction startGame() {\n  generation++;              // 前の対局の予約をすべて無効化\n  // …盤面を初期化…\n}\nfunction cpuMoveLater() {\n  const gen = generation;    // 予約した時点の世代を捕まえる\n  setTimeout(() => {\n    if (gen !== generation) return;  // 対局が変わっていたら捨てる\n    playCpuMove();\n  }, 600);\n}",
+    "preview": "<style>\n  .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}\n  button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;cursor:pointer;min-height:44px}\n  button.ghost{background:#fff;color:#16283f;border:1.5px solid #b9c6d8}\n  #pv-log{background:#16283f;color:#e8effc;border-radius:8px;padding:12px 14px;font-size:14px;min-height:74px}\n<\/style>\n<div class=\"row\"><button id=\"pv-cpu\" type=\"button\">CPUに考えさせる（1.2秒）<\/button><button id=\"pv-new\" class=\"ghost\" type=\"button\">新しい対局を始める<\/button><\/div>\n<div id=\"pv-log\" aria-live=\"polite\">盤面は第1局です。<\/div>\n<script>\n  let generation = 1;\n  const log = document.getElementById(\"pv-log\");\n  document.getElementById(\"pv-cpu\").onclick = () => {\n    const gen = generation;\n    log.textContent = \"第\" + gen + \"局: CPUが考えています…（この間に新しい対局を始めてみてください）\";\n    setTimeout(() => {\n      if (gen !== generation) {\n        log.textContent = \"第\" + gen + \"局のCPUの手が届きましたが、世代が違うので捨てました。盤面は第\" + generation + \"局のままです。\";\n        return;\n      }\n      log.textContent = \"第\" + gen + \"局: CPUが打ちました。\";\n    }, 1200);\n  };\n  document.getElementById(\"pv-new\").onclick = () => {\n    generation++;\n    log.textContent = \"盤面は第\" + generation + \"局です。\";\n  };\n<\/script>",
+    "preview_height": 280,
+    "note": "clearTimeout で止める方法もあるが、タイマーが複数あると取りこぼす。世代番号は「予約が何個あっても一括で無効化」できる。fetch の応答待ちやアニメーション完了コールバックにも同じ型が効く。",
+    "desc": "リバーシ道場・しりとり道場で実際に踏んだ不具合の型。CPUの思考中（setTimeout待ち）に新しい対局を始めると、古いタイマーが新しい盤面に手を打ってしまう。対局ごとに世代番号を進め、タイマーが発火したとき世代が変わっていたら何もしない。"
    }
   ]
  },
