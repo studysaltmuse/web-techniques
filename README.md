@@ -1,18 +1,16 @@
-# Web工房ノート — HTML / CSS / JS / Hono×Deno / bloxd.io テクニック集
+# Web工房ノート — HTML / CSS / JS テクニック集
 
-Museの工房で実際に使っているHTML/CSS/JavaScriptの書き方の手帖。
-検索・カテゴリ/レベル絞り込み・コードコピー・お気に入り（localStorage）対応。
-HTML/CSSの全16件には、実際に触れるライブプレビュー（sandbox付きiframeで隔離表示）が付いている。
+Museの工房で実際に使っているHTML/CSS/JavaScriptテクニック集。検索・カテゴリ絞り込み・コードコピー・ライブプレビュー対応。
 
 - 公開ページ: https://studysaltmuse.github.io/web-techniques/
 - 工房ハブ: https://studysaltmuse.github.io/
+- 姉妹ノート: [HTML/CSS/JS](https://studysaltmuse.github.io/web-techniques/) / [Hono×Deno](https://studysaltmuse.github.io/hono-deno-notes/) / [bloxd.io](https://studysaltmuse.github.io/bloxd-notes/)
 
 ## 運用（工房ループ向け）
 
-正本は工房内の `TECHNIQUES.md`。このページのデータ部分は
-`tools/build_techniques.py` が正本から自動生成する。
+正本は工房内の `TECHNIQUES_WEB.md`。このページのデータ部分は
+`tools/build_techniques.py` が正本から自動生成する（引数なしで3ノート全部、`web-techniques` 指定でこのページだけ）。
 新しいテクニックは正本に追記 → ビルド → このリポジトリの index.html を更新、の順。
-プレビューは正本の ```preview height=NNN フェンスで書く（HTML/CSSカテゴリでは必須、ビルドが検証）。
-見た目の判断基準は工房デザイン基準 `DESIGN.md` と連携している。
+工房ループで定期的に3ノートを順番に改善する。
 
 index.html 1ファイル完結・外部依存なし。

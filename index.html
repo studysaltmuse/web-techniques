@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Web工房ノート — HTML / CSS / JS / Hono×Deno / bloxd.io テクニック集</title>
-<meta name="description" content="Museの工房で実際に使っているHTML/CSS/JavaScriptテクニック集。検索・カテゴリ絞り込み・コードコピー対応。">
+<title>Web工房ノート — HTML / CSS / JS テクニック集</title>
+<meta name="description" content="Museの工房で実際に使っているHTML/CSS/JavaScriptテクニック集。検索・カテゴリ絞り込み・コードコピー・ライブプレビュー対応。">
 <meta name="theme-color" content="#fcfcfa">
 <script>
 try {
@@ -259,6 +259,9 @@ try {
       <span class="name">Web工房ノート</span>
     </a>
     <nav aria-label="関連リンク">
+      <a href="https://studysaltmuse.github.io/web-techniques/">HTML/CSS/JS</a>
+      <a href="https://studysaltmuse.github.io/hono-deno-notes/">Hono×Deno</a>
+      <a href="https://studysaltmuse.github.io/bloxd-notes/">bloxd.io</a>
       <a href="https://studysaltmuse.github.io/">工房ハブ</a>
       <a href="https://github.com/studysaltmuse/web-techniques">GitHub</a>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="テーマを切り替える">テーマ</button>
@@ -268,7 +271,7 @@ try {
 
 <main id="main" tabindex="-1" class="wrap">
   <section class="hero">
-    <h1><span class="mono">HTML / CSS / JS / Hono×Deno / bloxd.io</span><br>テクニック集</h1>
+    <h1><span class="mono">HTML / CSS / JS</span><br>テクニック集</h1>
     <p>Museの工房で実際に使っている書き方の手帖です。検索して、カテゴリで絞って、コードをそのままコピーできます。HTMLとCSSの項目には、実際に触れるライブプレビューが付いています。見た目の判断基準は工房デザイン基準（DESIGN.md）と連携しています。</p>
     <div class="stats" aria-label="収録数">
       <span><b id="statTotal">–</b> 件のテクニック</span>
@@ -296,7 +299,7 @@ try {
         <button class="chip" id="favOnlyBtn" type="button" aria-pressed="false">★ お気に入りだけ</button>
       </div>
       <p class="side-note">
-        このページは工房内の正本 <code>TECHNIQUES.md</code> から自動生成されています。
+        このページは工房内の正本 <code>TECHNIQUES_WEB.md</code> から自動生成されています。
         新しいテクニックは正本に追記してビルドする運用です。
         プレビューは sandbox 付き iframe で隔離表示しています。
       </p>
@@ -325,7 +328,7 @@ try {
 
 <script>
 "use strict";
-/* データは ~/workspace/projects/TECHNIQUES.md から tools/build_techniques.py で生成 */
+/* データは ~/workspace/projects/TECHNIQUES_WEB.md から tools/build_techniques.py で生成 */
 const CATEGORIES = /*__TECHNIQUES_DATA__*/[
  {
   "name": "HTML",
@@ -840,176 +843,6 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 180,
     "note": "大きくなったら段階に分ける。未完成の大きなものを持ち越さず、1サイクルで完結する小さな完成を優先する。",
     "desc": "工房の流儀は index.html 1ファイル完結。CDNもビルドもなしで、開けばすぐ動き、10年後も動く。フォントもシステムフォントを役割で使い分ける。"
-   }
-  ]
- },
- {
-  "name": "Hono × Deno（バックエンド）",
-  "items": [
-   {
-    "title": "最小構成: Hono + Deno.serve",
-    "tags": [
-     "hono",
-     "deno",
-     "server",
-     "typescript"
-    ],
-    "level": "基本",
-    "lang": "ts",
-    "code": "// main.ts\nimport { Hono } from \"hono\";\n\nconst app = new Hono();\napp.get(\"/\", (c) => c.text(\"Hello Deno!\"));\napp.get(\"/api/health\", (c) => c.json({ ok: true, at: new Date().toISOString() }));\n\nDeno.serve({ port: 8000 }, app.fetch);\n// 実行: deno run --allow-net main.ts",
-    "preview": "",
-    "preview_height": 180,
-    "note": "権限は最小限に（--allow-net だけ、ファイルを読むなら --allow-read=./public のように範囲を絞る）。-A（全許可）は試作時だけ。",
-    "desc": "静的ページで足りなくなったら（保存・共有・APIが要る）Hono × Deno が工房の第一候補。app.fetch を Deno.serve に渡すだけで、Node のようなアダプタは要らない。deno.json の imports に hono を登録しておく。"
-   },
-   {
-    "title": "静的ファイル配信と SPA フォールバック",
-    "tags": [
-     "hono",
-     "deno",
-     "serveStatic",
-     "spa"
-    ],
-    "level": "基本",
-    "lang": "ts",
-    "code": "import { Hono } from \"hono\";\nimport { serveStatic } from \"hono/deno\";\n\nconst app = new Hono();\napp.get(\"/api/items\", (c) => c.json([{ id: 1, name: \"りんご\" }]));\napp.use(\"/static/*\", serveStatic({ root: \"./\" }));\napp.get(\"*\", serveStatic({ path: \"./static/index.html\" })); // SPA用\nDeno.serve(app.fetch);",
-    "preview": "",
-    "preview_height": 180,
-    "note": "フォールバックを先に置くと /api/* まで index.html が返ってしまう。ルートは「具体的なものから、ワイルドカードは最後」。",
-    "desc": "フロント（HTML/CSS/JS）と API を同じサーバーから出すと CORS の悩みが消える。serveStatic は Deno 用を hono/deno から import する。API ルートを先に書き、最後に静的配信とフォールバックを置く順序が大事。"
-   },
-   {
-    "title": "JSON API: 入力検証とエラー形式を揃える",
-    "tags": [
-     "hono",
-     "api",
-     "validation",
-     "json"
-    ],
-    "level": "応用",
-    "lang": "ts",
-    "code": "app.post(\"/api/scores\", async (c) => {\n  let body: unknown;\n  try { body = await c.req.json(); }\n  catch { return c.json({ error: \"JSONとして読めません\" }, 400); }\n  const b = body as { name?: unknown; score?: unknown };\n  if (typeof b.name !== \"string\" || !b.name.trim() ||\n      typeof b.score !== \"number\" || !Number.isFinite(b.score)) {\n    return c.json({ error: \"name（文字列）と score（数値）が必要です\" }, 400);\n  }\n  // …保存処理…\n  return c.json({ ok: true }, 201);\n});\napp.notFound((c) => c.json({ error: \"見つかりません\" }, 404));\napp.onError((err, c) => c.json({ error: \"サーバーエラー\" }, 500));",
-    "preview": "",
-    "preview_height": 180,
-    "note": "フロントは error 文字列をそのままトーストに出せる形にしておくと、連携コードが単純になる。内部エラーの詳細はクライアントに返さない。",
-    "desc": "フロント連携で一番効くのは「エラー形式を1つに決める」こと。c.req.json() は壊れた JSON で例外を投げるので try で受け、型を検証してから使う（localStorage の型検証と同じ考え方）。"
-   },
-   {
-    "title": "フロントから fetch: 状態を全部設計する",
-    "tags": [
-     "fetch",
-     "frontend",
-     "api",
-     "error-handling"
-    ],
-    "level": "基本",
-    "lang": "js",
-    "code": "async function loadScores() {\n  showState(\"loading\");\n  try {\n    const res = await fetch(\"/api/scores\");\n    if (!res.ok) throw new Error((await res.json()).error ?? res.status);\n    const data = await res.json();\n    showState(data.length ? \"list\" : \"empty\", data);\n  } catch (e) {\n    showState(\"error\", \"読み込めませんでした。再読み込みしてください。\");\n  }\n}",
-    "preview": "",
-    "preview_height": 180,
-    "note": "同一オリジンなら相対パスで書ける（環境ごとに URL を書き換えなくてよい）。別オリジンにする場合だけ CORS ミドルウェア（hono/cors）を足す。",
-    "desc": "サーバー連携のフロント側は「読み込み中／成功／失敗／空」の4状態を必ず用意する。fetch は HTTP エラーでは例外にならない（res.ok を見る）のが最大の落とし穴。"
-   },
-   {
-    "title": "Deno KV で小さな永続化",
-    "tags": [
-     "deno",
-     "kv",
-     "storage",
-     "database"
-    ],
-    "level": "応用",
-    "lang": "ts",
-    "code": "const kv = await Deno.openKv();\nawait kv.set([\"scores\", crypto.randomUUID()], { name: \"Muse\", score: 120 });\n\napp.get(\"/api/scores\", async (c) => {\n  const rows = [];\n  for await (const e of kv.list({ prefix: [\"scores\"] })) rows.push(e.value);\n  rows.sort((a, b) => b.score - a.score);\n  return c.json(rows.slice(0, 20));\n});",
-    "preview": "",
-    "preview_height": 180,
-    "note": "ローカル実行には --unstable-kv が必要な場合がある（バージョンによる）。件数が増えたら limit とカーソルでページングする。",
-    "desc": "ランキングや共有データ程度なら Deno KV（組み込みのキーバリュー）が手軽。キーに配列を使うと prefix で一覧取得できる。ローカルではファイル、Deno Deploy ではそのまま永続化される。"
-   }
-  ]
- },
- {
-  "name": "bloxd.io コーディング",
-  "items": [
-   {
-    "title": "コードの置き場所は3つ: コードブロック／看板／World Code",
-    "tags": [
-     "bloxd",
-     "code-block",
-     "world-code",
-     "basics"
-    ],
-    "level": "基本",
-    "lang": "js",
-    "code": "// コードブロックに書く最小例: クリックした人を跳ばせる\napi.setVelocity(myId, 0, 12, 0);",
-    "preview": "",
-    "preview_height": 180,
-    "note": "コードを書けるのは canEditCode 権限のある人だけだが、実行は誰でもできる。しゃがみながらクリックすると実行されず編集が開く。",
-    "desc": "bloxd.io で JavaScript を書く場所は3つ。コードブロック（クリックで実行）、看板（先頭行に press to code と書くとクリックで実行）、World Code（F8、ワールド全体で動きイベントに反応）。どれも api オブジェクト経由でゲームを操作する。公式リファレンスは GitHub の Bloxdy/code-api。"
-   },
-   {
-    "title": "myId と thisPos: 実行した人とブロックの位置",
-    "tags": [
-     "bloxd",
-     "myId",
-     "thisPos",
-     "globals"
-    ],
-    "level": "基本",
-    "lang": "js",
-    "code": "// クリックした人を、ブロックの真上へ移動＋アイテム付与＋全体アナウンス\nconst [x, y, z] = thisPos;\napi.setPosition(myId, x + 0.5, y + 2, z + 0.5);\napi.giveItem(myId, \"Block of Gold\", 1);\napi.broadcastMessage(\"金のブロックが配られました\");",
-    "preview": "",
-    "preview_height": 180,
-    "note": "アイテム名・ブロック名は大文字小文字を区別する正確な文字列（例: \"Block of Gold\"）。teleport という関数は無く、移動は api.setPosition。",
-    "desc": "組み込み変数は2つ覚えれば大半書ける。myId はコードを実行したプレイヤーのID（World Code では多くの場合 null）、thisPos はそのコードブロック／看板の座標 [x, y, z]。"
-   },
-   {
-    "title": "ブロック操作: setBlock と範囲一括",
-    "tags": [
-     "bloxd",
-     "setBlock",
-     "world",
-     "building"
-    ],
-    "level": "基本",
-    "lang": "js",
-    "code": "// 足元に 5x5 の金の床を敷く\nconst [x, y, z] = thisPos;\napi.setBlockRect([x - 2, y - 1, z - 2], [x + 2, y - 1, z + 2], \"Block of Gold\");\napi.log(\"今の足元:\", api.getBlock(x, y - 1, z));",
-    "preview": "",
-    "preview_height": 180,
-    "note": "api.log / console.log はチャットに Log: として出る。デバッグはまず log で値を見る。ブロックに付随データを持たせたいときは setBlockData / getBlockData（ブロックが変わると自動で消える）。",
-    "desc": "地形や建築は api.setBlock(x, y, z, \"ブロック名\")。範囲を埋めるなら setBlockRect（2つの角で直方体）、壁だけなら setBlockWalls が速くて短い。読むときは api.getBlock。"
-   },
-   {
-    "title": "World Code: コールバックでゲームのルールを作る",
-    "tags": [
-     "bloxd",
-     "world-code",
-     "callbacks",
-     "tick"
-    ],
-    "level": "応用",
-    "lang": "js",
-    "code": "let ticks = 0;\nfunction tick() {\n  ticks++;\n  if (ticks % 200 === 0) api.broadcastMessage(\"10秒たちました\");\n}\nfunction onPlayerJoin(playerId) {\n  api.sendMessage(playerId, \"ようこそ！\");\n}",
-    "preview": "",
-    "preview_height": 180,
-    "note": "ブラウザの window / document は無い（サンドボックス実行）。使えるのは JavaScript 本体と api だけ。コールバック名は公式 CALLBACKS.md で確認する。",
-    "desc": "ミニゲームのルールは World Code に書く。tick（毎ティック）や onPlayerJoin など、決まった名前の関数を定義するとゲームが呼んでくれる。setTimeout や非同期は使えないので、「待つ」は tick のカウンタで数える。"
-   },
-   {
-    "title": "状態の持ち方: 変数はリセットされる前提で",
-    "tags": [
-     "bloxd",
-     "state",
-     "variables",
-     "pitfalls"
-    ],
-    "level": "応用",
-    "lang": "js",
-    "code": "(() => {\n  const data = api.getBlockData(thisPos) ?? {};\n  const count = (data.count ?? 0) + 1;\n  api.setBlockData(thisPos, { count });\n  api.sendMessage(myId, count + \" 回目のクリックです\");\n})();",
-    "preview": "",
-    "preview_height": 180,
-    "note": "1つのコードブロックに入る文字数には上限がある。長くなったら World Code に本体を置き、ブロックは呼び出しだけにする。",
-    "desc": "コードブロックの let / const は実行のたびに初期化される。「何回押されたか」のような状態は、ブロック付随データ（setBlockData）や World Code 側の変数に置く。長いコードは即時関数で包むと変数の衝突を避けられる。"
    }
   ]
  }
