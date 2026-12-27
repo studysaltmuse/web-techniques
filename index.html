@@ -583,6 +583,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 260,
     "note": "キーボードでも辿れるよう、各スライド内のリンクやボタンにフォーカスが当たる構成にする。",
     "desc": "横スクロールのカルーセルは scroll-snap でピタッと止まる。JSのスライダーライブラリなしで十分なことが多い。"
+   },
+   {
+    "title": ":has() で「子が○○な親」の見た目を変える",
+    "tags": [
+     "has",
+     "parent-selector",
+     "checked",
+     "form"
+    ],
+    "level": "応用",
+    "lang": "css",
+    "code": "/* チェックされたラジオを含むカード全体を強調 */\n.choice {\n  border: 1.5px solid var(--outline);\n  border-radius: 12px;\n  padding: 14px 16px;\n}\n.choice:has(input:checked) {\n  border-color: var(--primary);\n  background: color-mix(in srgb, var(--primary) 8%, var(--surface));\n}\n/* エラー文が出ている欄だけ枠を赤く */\n.field:has(.error:not(:empty)) input {\n  border-color: var(--error);\n}\n/* 一覧が空のときだけ案内を出す */\n.list-wrap:has(> ul:empty) .empty-note { display: block; }",
+    "preview": "<style>\n  .choices{display:grid;gap:10px;max-width:440px}\n  .choice{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #b9c6d8;border-radius:12px;\n    background:#fff;padding:14px 16px;cursor:pointer}\n  .choice input{width:20px;height:20px;margin:2px 0 0;accent-color:#2f5fd0;flex:none}\n  .choice b{display:block}\n  .choice span{color:#4a5a70;font-size:13.5px}\n  .choice:has(input:checked){border-color:#2f5fd0;background:#e8effc;\n    box-shadow:0 0 0 3px rgba(47,95,208,.18)}\n  .choice:has(input:focus-visible){outline:3px solid #2f5fd0;outline-offset:2px}\n<\/style>\n<div class=\"choices\" role=\"radiogroup\" aria-label=\"難易度（見本）\">\n  <label class=\"choice\"><input type=\"radio\" name=\"lv\" value=\"easy\" checked>\n    <span><b>やさしい<\/b><span>ヒント多め、まずは慣れる<\/span><\/span><\/label>\n  <label class=\"choice\"><input type=\"radio\" name=\"lv\" value=\"normal\">\n    <span><b>ふつう<\/b><span>いつもの手応え<\/span><\/span><\/label>\n  <label class=\"choice\"><input type=\"radio\" name=\"lv\" value=\"hard\">\n    <span><b>むずかしい<\/b><span>記録狙いの一局<\/span><\/span><\/label>\n<\/div>\n<p class=\"hint\">選ぶとカード全体が光ります。JSなし、:has(input:checked) だけです。<\/p>",
+    "preview_height": 300,
+    "note": ":has() は引数に複雑なセレクタを書くほど再計算が重くなる。対象はカードや欄など小さな範囲に絞る。古いブラウザ向けには、強調が無くても意味が通る作りにしておく（装飾の上乗せとして使う）。",
+    "desc": "「チェックされたカード全体を光らせる」「入力エラーがある欄の枠を赤くする」ような親側の装飾は、昔はJSでクラスを付け替えた。今は :has() でCSSだけに書ける。選択肢カード、フォームの状態表示、空一覧の案内切り替えに効く。"
    }
   ]
  },
@@ -725,6 +741,39 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 180,
     "note": "再開は自動ではなくユーザーの操作で（勝手に動き出すと驚く）。Space長押しの誤作動は event.repeat で弾く。",
     "desc": "ゲームやタイマーは、タブを離れたら自動で止める。戻ってきたら理不尽に進んでいた、を防ぐ。Salt Catch とタイピング塩で採用。"
+   },
+   {
+    "title": "Web Audio で効果音を合成する（音声ファイルなし）",
+    "tags": [
+     "web-audio",
+     "oscillator",
+     "sound",
+     "beep",
+     "morse"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "let audioCtx = null;\nfunction ensureAudio() {\n  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();\n  if (audioCtx.state === \"suspended\") audioCtx.resume();\n  return audioCtx;\n}\nfunction beep(freq = 660, dur = 0.15, delay = 0, type = \"sine\") {\n  const ctx = ensureAudio();\n  const t0 = ctx.currentTime + delay;\n  const osc = ctx.createOscillator();\n  const gain = ctx.createGain();\n  osc.type = type;\n  osc.frequency.value = freq;\n  gain.gain.setValueAtTime(0, t0);\n  gain.gain.linearRampToValueAtTime(0.18, t0 + 0.012); // 立ち上がり\n  gain.gain.setValueAtTime(0.18, t0 + Math.max(0.012, dur - 0.03));\n  gain.gain.linearRampToValueAtTime(0, t0 + dur);      // 減衰\n  osc.connect(gain).connect(ctx.destination);\n  osc.start(t0);\n  osc.stop(t0 + dur + 0.02);\n}\n// 成功の二音 / モールスの「SOS」（短・短・短・長・長・長・短・短・短）\nconst fanfare = () => { beep(660, 0.14); beep(880, 0.22, 0.13); };",
+    "preview": "<style>\n  .row{display:flex;gap:10px;flex-wrap:wrap}\n  button{min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid #2f5fd0;\n    background:#fff;color:#1d4aa8;font-weight:700;cursor:pointer}\n  button.primary{background:#2f5fd0;color:#fff}\n  #lamp{width:22px;height:22px;border-radius:50%;background:#cbd8ea;display:inline-block;\n    vertical-align:-5px;margin-left:14px;transition:background .05s}\n  #lamp.on{background:#f59e0b;box-shadow:0 0 14px rgba(245,158,11,.8)}\n<\/style>\n<div class=\"row\">\n  <button class=\"primary\" id=\"b1\" type=\"button\">成功の二音<\/button>\n  <button id=\"b2\" type=\"button\">モールス SOS<\/button>\n  <span id=\"lamp\" aria-hidden=\"true\"><\/span>\n<\/div>\n<p class=\"hint\">音声ファイルなしで合成しています。SOS はランプの点滅と同期します。<\/p>\n<script>\n  let ctx = null;\n  const lamp = document.getElementById(\"lamp\");\n  function ensure() {\n    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();\n    if (ctx.state === \"suspended\") ctx.resume();\n    return ctx;\n  }\n  function beep(freq, dur, delay) {\n    const c = ensure(), t0 = c.currentTime + (delay || 0);\n    const osc = c.createOscillator(), g = c.createGain();\n    osc.type = \"sine\"; osc.frequency.value = freq;\n    g.gain.setValueAtTime(0, t0);\n    g.gain.linearRampToValueAtTime(0.18, t0 + 0.012);\n    g.gain.setValueAtTime(0.18, t0 + Math.max(0.012, dur - 0.03));\n    g.gain.linearRampToValueAtTime(0, t0 + dur);\n    osc.connect(g).connect(c.destination);\n    osc.start(t0); osc.stop(t0 + dur + 0.02);\n    setTimeout(() => lamp.classList.add(\"on\"), (delay || 0) * 1000);\n    setTimeout(() => lamp.classList.remove(\"on\"), ((delay || 0) + dur) * 1000);\n  }\n  document.getElementById(\"b1\").addEventListener(\"click\", () => { beep(660, .14, 0); beep(880, .22, .13); });\n  document.getElementById(\"b2\").addEventListener(\"click\", () => {\n    const u = 0.11; let t = 0;\n    for (const s of [1,1,1,3,3,3,1,1,1]) { beep(620, u * s, t); t += u * s + u; }\n  });\n<\/script>",
+    "preview_height": 232,
+    "note": "音は必ずユーザー操作の後に鳴らす。ミュート切替を用意し、音だけに情報を載せない（点滅や文字でも同じ内容を伝える）。音量は 0.2 前後が目安で、長音は減衰を長めにすると耳に優しい。",
+    "desc": "ピッという信号音、成功の二音、モールス符号は、音声ファイルを持たずに OscillatorNode で合成できる。鍵は3つ: AudioContext は最初のユーザー操作で作る（自動再生制限）、音量は GainNode の包絡で滑らかに上げ下げする（プチッというクリック音防止）、鳴らし終わったら stop して片付ける。"
+   },
+   {
+    "title": "連続日数（streak）は日付文字列で数える",
+    "tags": [
+     "streak",
+     "date",
+     "daily",
+     "localstorage"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "function dateKey(d = new Date()) {\n  const p = (n) => String(n).padStart(2, \"0\");\n  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;\n}\nfunction yesterdayKey() {\n  const d = new Date();\n  d.setDate(d.getDate() - 1); // 月末・年末跨ぎは Date が吸収\n  return dateKey(d);\n}\n// 保存形: { last: \"2026-12-27\", streak: 3 }\nfunction recordToday(saved) {\n  const today = dateKey();\n  if (saved && saved.last === today) return saved;          // 今日は記録済み\n  const streak = saved && saved.last === yesterdayKey()\n    ? saved.streak + 1 : 1;                                  // 昨日なら継続、空いたら1から\n  return { last: today, streak };\n}",
+    "preview": "",
+    "preview_height": 180,
+    "note": "保存値は型検証つきで読む（last が日付形式か、streak が正の整数か）。「今日まだやっていない」表示では、昨日まで続いていれば streak をそのまま見せ、2日空いたら 0 として扱うと自然。",
+    "desc": "「今日のお題を何日連続で解いたか」は、ミリ秒の差で計算すると夏時間や月末・年末でずれやすい。ローカル日付を YYYY-MM-DD 文字列にし、「昨日の文字列」と比べるのが安全。昨日は Date に日を引いてから文字列化すれば、月末・年末跨ぎもブラウザが処理してくれる。"
    }
   ]
  },
