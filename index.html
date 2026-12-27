@@ -1079,8 +1079,7 @@ function renderEntry(item) {
       + "button,input,select,textarea{font:inherit}"
       + ".hint{margin:14px 0 0;font-size:13px;color:#5b6b82}"
       + ":focus-visible{outline:3px solid #2f5fd0;outline-offset:2px}"
-      + "</style></head><body>" + item.preview + "<script src="https://studysaltmuse.github.io/rating.js" defer></script>
-</body></html>";
+      + "</style></head><body>" + item.preview + "</body></html>";
     previewBlock.append(pHead, frame);
   }
 
@@ -1219,5 +1218,6 @@ buildCategoryList();
 buildLevelRow();
 render();
 </script>
+<script src="https://studysaltmuse.github.io/rating.js" defer></script>
 </body>
 </html>
