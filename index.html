@@ -867,6 +867,56 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 250,
     "note": "AudioContext はユーザー操作の中で生成・resume しないと無音になる（自動再生ポリシー）。停止は予約済みの音まで消せないので、先読みは0.1秒前後に留めると止めたときの余韻が短く済む。画面表示は音と別に、発音時刻までの差で setTimeout して合わせる。",
     "desc": "和音帖の進行再生で使った型。setInterval のコールバックで直接鳴らすと、タブの負荷でリズムがよれる。タイマーは「少し先まで予約する係」に徹し、実際の発音時刻は AudioContext の時計（ctx.currentTime）で指定すると、多少タイマーが遅れても音は正確な時刻に鳴る。"
+   },
+   {
+    "title": "DOMを作り直すとクリックとフォーカスが死ぬ",
+    "tags": [
+     "dom",
+     "click",
+     "focus",
+     "rerender",
+     "pointerdown"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "// 悪い例: 押した瞬間に作り直すと click が届かない\ncell.addEventListener(\"pointerdown\", () => {\n  board.innerHTML = renderBoard();   // 押された要素が消える\n});\ncell.addEventListener(\"click\", place); // 発火しないことがある\n\n// 良い例: 要素は残し、クラスと文字だけ変える\ncell.addEventListener(\"pointerdown\", () => cell.classList.add(\"pressing\"));\ncell.addEventListener(\"click\", () => {\n  place();\n  cell.classList.remove(\"pressing\");\n  cell.classList.add(\"placed\");\n  cell.textContent = \"■\";\n});",
+    "preview": "<style>\n  .row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}\n  button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;cursor:pointer;min-height:44px}\n  button.good{background:#1d7a4f}\n  button.pressing{transform:translateY(2px);filter:brightness(1.15)}\n  #pv-log{background:#16283f;color:#e8effc;border-radius:8px;padding:12px 14px;font-size:14px;min-height:66px}\n<\/style>\n<div class=\"row\"><span id=\"pv-bad-wrap\"><button id=\"pv-bad\" type=\"button\">作り直す版（click 0回）<\/button><\/span>\n<button id=\"pv-good\" class=\"good\" type=\"button\">クラス付け替え版（click 0回）<\/button><\/div>\n<div id=\"pv-log\" aria-live=\"polite\">両方を押してみてください。作り直す版は pointerdown で要素を差し替えるので click が届きません。<\/div>\n<script>\n  let badClicks = 0, goodClicks = 0, badTries = 0;\n  const wrap = document.getElementById(\"pv-bad-wrap\");\n  const log = document.getElementById(\"pv-log\");\n  wrap.addEventListener(\"pointerdown\", () => {\n    badTries++;\n    wrap.innerHTML = '<button type=\"button\">作り直す版（click ' + badClicks + '回）<\/button>';\n    log.textContent = \"作り直す版: \" + badTries + \"回押しましたが、要素が差し替わるため click は \" + badClicks + \" 回のままです。\";\n  });\n  wrap.addEventListener(\"click\", (e) => {\n    if (e.target === wrap) return;\n    badClicks++;\n  });\n  const good = document.getElementById(\"pv-good\");\n  good.addEventListener(\"pointerdown\", () => good.classList.add(\"pressing\"));\n  good.addEventListener(\"click\", () => {\n    goodClicks++;\n    good.classList.remove(\"pressing\");\n    good.textContent = \"クラス付け替え版（click \" + goodClicks + \"回）\";\n    log.textContent = \"クラス付け替え版: click が \" + goodClicks + \" 回届きました。要素が残るのでフォーカスも保たれます。\";\n  });\n<\/script>",
+    "preview_height": 300,
+    "note": "一覧全体の再描画が必要な場面でも、操作中の要素（押されている・フォーカスがある・入力中）だけは作り直さない。ドラッグや長押しは pointerdown からの流れなので特に壊れやすい。",
+    "desc": "荷積み便で実際に踏んだ不具合。ホバーや押下のたびに `innerHTML` で要素を作り直すと、pointerdown を受けた要素が消え、pointerup との共通祖先にしか click が届かず、ボタンの click が発火しない。キーボードのフォーカスも作り直した瞬間に body へ落ちる。見た目の変化はクラス付け替え、文字の変化は textContent の書き換えで済ませ、要素そのものは残す。"
+   },
+   {
+    "title": "window と衝突する変数名（top / name / length）",
+    "tags": [
+     "window",
+     "global",
+     "naming",
+     "pitfall"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "// 悪い例（classic script の最上位）\n// let top = 0;      // SyntaxError: Identifier 'top' has already been declared\n// let length = 6;   // 同様に衝突\nvar name = 42;       // window.name への代入になり \"42\"（文字列）に化ける\n\n// 良い例: 題材の接頭辞を付ける。関数・モジュールの中なら衝突しない\nlet boardTop = 0;\nlet queueLength = 6;\nlet playerName = \"42\";",
+    "preview": "<style>\n  .row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}\n  button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;cursor:pointer;min-height:44px}\n  #pv-log{background:#16283f;color:#e8effc;border-radius:8px;padding:12px 14px;font-size:14px;min-height:88px;white-space:pre-line}\n<\/style>\n<div class=\"row\"><button id=\"pv-name\" type=\"button\">window.name に 42 を入れる<\/button>\n<button id=\"pv-len\" type=\"button\">window.length を 5 にする<\/button><\/div>\n<div id=\"pv-log\" aria-live=\"polite\">ボタンを押すと、window のプロパティがどう振る舞うかが見えます。<\/div>\n<script>\n  const log = document.getElementById(\"pv-log\");\n  document.getElementById(\"pv-name\").onclick = () => {\n    window.name = 42;\n    log.textContent = \"window.name = 42 の結果: \" + JSON.stringify(window.name) +\n      \"（typeof \" + typeof window.name + \"）\\n数値を入れても文字列に化けます。var name = 42 も同じです。\";\n  };\n  document.getElementById(\"pv-len\").onclick = () => {\n    const before = window.length;\n    try { window.length = 5; } catch (e) { /* 読み取り専用 */ }\n    log.textContent = \"window.length は子フレーム数（今は \" + before + \"）で、5 を代入しても \" +\n      window.length + \" のままです。\\nlet length と宣言すると SyntaxError で全体が止まります。\";\n  };\n<\/script>",
+    "preview_height": 300,
+    "note": "id を付けた要素も window のプロパティになる（id=\"board\" なら window.board）。変数名と id の両方で、window の既存名とぶつからないかを見る。モジュール（type=\"module\"）の中は最上位でも安全だが、工房の単一HTMLは classic script が多いので名前で避ける。",
+    "desc": "独楽道場で実際に踏んだ落とし穴。classic script の最上位では `top`・`length`・`parent`・`frames`・`self`・`window`・`closed`・`opener` が window の書き換え不可プロパティと衝突し、`let top = 0` の宣言自体が SyntaxError になってスクリプト全体が止まる。`name`・`status` は `var` で代入すると文字列に化ける。`event` も window.event がある。盤面の上端は `boardTop`、名前は `playerName` のように接頭辞を付ける。"
+   },
+   {
+    "title": "探索は歩数上限で打ち切って引き直す",
+    "tags": [
+     "search",
+     "dfs",
+     "budget",
+     "generation",
+     "random"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "function generate(seed) {\n  for (let attempt = 0; attempt < 200; attempt++) {\n    const rand = mulberry32(seed + attempt); // 試行ごとに別の乱数列\n    let steps = 0;\n    const result = dfs(start, (node) => {\n      if (++steps > 20000) return \"abort\";   // 予算超過で打ち切り\n      return expand(node, rand);\n    });\n    if (result) return result;               // 解けたら採用\n    // 解けない・膨らんだ試行は捨てて次へ\n  }\n  return fallbackBoard();                    // 最後は既知の盤面で保証\n}",
+    "preview": "<style>\n  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}\n  button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;cursor:pointer;min-height:44px}\n  .bar{height:18px;border-radius:6px;background:#dbe6f7;position:relative;margin:4px 0 12px}\n  .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:#2f5fd0}\n  .bar.cut i{background:#1d7a4f}\n  .lab{font-size:13.5px;color:#33475f}\n<\/style>\n<div class=\"row\"><button id=\"pv-run\" type=\"button\">300回生成して比べる<\/button><\/div>\n<div class=\"lab\" id=\"pv-naive-lab\">上限なし: —<\/div><div class=\"bar\"><i id=\"pv-naive\" style=\"width:0\"><\/i><\/div>\n<div class=\"lab\" id=\"pv-cut-lab\">歩数上限2000で打ち切り＋引き直し: —<\/div><div class=\"bar cut\"><i id=\"pv-cut\" style=\"width:0\"><\/i><\/div>\n<p class=\"hint\">試行コストは「普段は数百歩、たまに数万歩」という重い裾の分布で模擬しています。棒は最悪値の比です。<\/p>\n<script>\n  const trialCost = () => Math.floor(200 / Math.max(0.004, 1 - Math.random()));\n  document.getElementById(\"pv-run\").onclick = () => {\n    let naiveMax = 0, naiveSum = 0, cutMax = 0, cutSum = 0;\n    for (let i = 0; i < 300; i++) {\n      const c = trialCost();\n      naiveMax = Math.max(naiveMax, c); naiveSum += c;\n      let total = 0, cost = c;\n      while (cost > 2000) { total += 2000; cost = trialCost(); }\n      total += cost;\n      cutMax = Math.max(cutMax, total); cutSum += total;\n    }\n    document.getElementById(\"pv-naive-lab\").textContent =\n      \"上限なし: 平均 \" + Math.round(naiveSum / 300).toLocaleString() + \" 歩 / 最悪 \" + naiveMax.toLocaleString() + \" 歩\";\n    document.getElementById(\"pv-cut-lab\").textContent =\n      \"歩数上限2000で打ち切り＋引き直し: 平均 \" + Math.round(cutSum / 300).toLocaleString() + \" 歩 / 最悪 \" + cutMax.toLocaleString() + \" 歩\";\n    document.getElementById(\"pv-naive\").style.width = \"100%\";\n    document.getElementById(\"pv-cut\").style.width = Math.max(2, cutMax / naiveMax * 100) + \"%\";\n  };\n<\/script>",
+    "preview_height": 320,
+    "note": "打ち切りは「解なし」の判定ではないので、解の有無を数える用途には使わない。試行回数にも上限を付け、最後は既知の解（手作りの盤面など）へ落として、生成が失敗で終わらない形にする。",
+    "desc": "水路帖の盤面生成で実際に効いた型。ランダム生成＋DFS（深さ優先探索）は、たまに桁違いに膨らむ試行を引いて画面が固まる。1試行に歩数上限（予算）を付け、超えたらその試行を捨てて別のシードで引き直すと、生成時間がほぼ一定になる（水路帖では最悪1.6秒が0.003秒級に）。上限は「普通の試行が収まる歩数の数倍」に置く。"
    }
   ]
  },
@@ -883,8 +933,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "基本",
     "lang": "html",
     "code": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"><\/div>\n<script>\n  let toastTimer;\n  function showToast(message) {\n    const toast = document.getElementById(\"toast\");\n    toast.textContent = message;\n    toast.classList.add(\"show\");\n    clearTimeout(toastTimer);\n    toastTimer = setTimeout(() => toast.classList.remove(\"show\"), 2400);\n  }\n<\/script>",
-    "preview": "",
-    "preview_height": 180,
+    "preview": "<style>\n  button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;cursor:pointer;min-height:44px}\n  .toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,16px);background:#16283f;color:#fff;\n    padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;\n    transition:opacity 200ms ease-out,transform 200ms ease-out}\n  .toast.show{opacity:1;transform:translate(-50%,0)}\n<\/style>\n<button id=\"pv-copy\" type=\"button\">買い足しリストをコピー<\/button>\n<div class=\"toast\" id=\"pv-toast\" role=\"status\" aria-live=\"polite\"><\/div>\n<script>\n  let toastTimer;\n  document.getElementById(\"pv-copy\").onclick = () => {\n    const toast = document.getElementById(\"pv-toast\");\n    toast.textContent = \"コピーしました（3件）\";\n    toast.classList.add(\"show\");\n    clearTimeout(toastTimer);\n    toastTimer = setTimeout(() => toast.classList.remove(\"show\"), 2400);\n  };\n<\/script>",
+    "preview_height": 240,
     "note": "エラーのような割り込み通知は role=\"alert\"。色だけで状態を伝えない（文言を併記）。",
     "desc": "コピー成功・保存完了のような視覚だけの変化は、aria-live でスクリーンリーダーにも伝える。role=\"status\" が穏やかな通知。"
    },
