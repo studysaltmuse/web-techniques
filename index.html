@@ -822,6 +822,51 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 280,
     "note": "clearTimeout で止める方法もあるが、タイマーが複数あると取りこぼす。世代番号は「予約が何個あっても一括で無効化」できる。fetch の応答待ちやアニメーション完了コールバックにも同じ型が効く。",
     "desc": "リバーシ道場・しりとり道場で実際に踏んだ不具合の型。CPUの思考中（setTimeout待ち）に新しい対局を始めると、古いタイマーが新しい盤面に手を打ってしまう。対局ごとに世代番号を進め、タイマーが発火したとき世代が変わっていたら何もしない。"
+   },
+   {
+    "title": "Intl.DateTimeFormat の timeZone で世界の時刻を出す",
+    "tags": [
+     "intl",
+     "timezone",
+     "datetime"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "const fmt = (tz) => new Intl.DateTimeFormat(\"ja-JP\", {\n  timeZone: tz, hour: \"2-digit\", minute: \"2-digit\",\n  hour12: false, weekday: \"short\",\n});\nconst now = new Date();\nfmt(\"Asia/Tokyo\").format(now);        // \"10:59 (月)\"\nfmt(\"America/New_York\").format(now);  // \"20:59 (日)\" ← 日付もずれる\n// オフセット表示が要るときは timeZoneName: \"longOffset\" で \"GMT-05:00\"",
+    "preview": "<style>\n  .clocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}\n  .clock{border:1.5px solid #b9c6d8;border-radius:12px;background:#fff;padding:12px 14px}\n  .clock b{display:block;font-size:13px;color:#4a5a70}\n  .clock span{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:#16283f}\n  .clock small{display:block;color:#4a5a70;font-size:12px}\n<\/style>\n<div class=\"clocks\" id=\"pv-clocks\"><\/div>\n<script>\n  const cities = [[\"東京\",\"Asia/Tokyo\"],[\"ロンドン\",\"Europe/London\"],[\"ニューヨーク\",\"America/New_York\"],[\"キリバス\",\"Pacific/Kiritimati\"]];\n  const box = document.getElementById(\"pv-clocks\");\n  box.innerHTML = cities.map(([name]) =>\n    '<div class=\"clock\"><b>' + name + '<\/b><span>--:--<\/span><small><\/small><\/div>').join(\"\");\n  const spans = box.querySelectorAll(\"span\"), smalls = box.querySelectorAll(\"small\");\n  function tick() {\n    const now = new Date();\n    cities.forEach(([, tz], i) => {\n      spans[i].textContent = new Intl.DateTimeFormat(\"ja-JP\",\n        { timeZone: tz, hour: \"2-digit\", minute: \"2-digit\", hour12: false }).format(now);\n      smalls[i].textContent = new Intl.DateTimeFormat(\"ja-JP\",\n        { timeZone: tz, month: \"numeric\", day: \"numeric\", weekday: \"short\" }).format(now);\n    });\n  }\n  tick(); setInterval(tick, 10000);\n<\/script>",
+    "preview_height": 250,
+    "note": "不正なIANA名は RangeError を投げるので、ユーザー入力や保存データから読むときは try/catch で検証する。DateTimeFormat の生成は重めなので、毎秒作り直さず都市ごとに1つ保持して使い回す。",
+    "desc": "時差帖で使った型。タイムゾーンのオフセット表を自前で持つと夏時間で必ずずれる。IANA名（Asia/Tokyo など）を Intl.DateTimeFormat の timeZone に渡せば、夏時間も日付の繰り上がりもブラウザが正しく処理する。同じ瞬間の Date を都市ごとに整形するだけ。"
+   },
+   {
+    "title": "「ひとつ戻す」は操作前スナップショットのスタックで",
+    "tags": [
+     "undo",
+     "snapshot",
+     "state"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "const undoStack = [];\nfunction snapshot() {\n  undoStack.push(structuredClone(state));   // 盤面・回数・表示まで一式\n  if (undoStack.length > 50) undoStack.shift();  // 上限でメモリを守る\n}\nfunction applyMove(move) {\n  snapshot();          // 変える前に積む（順序が命）\n  state = reduce(state, move);\n  render();\n}\nfunction undo() {\n  const prev = undoStack.pop();\n  if (!prev) return;   // 空なら何もしない（ボタンを無効化しておく）\n  state = prev;\n  render();\n}",
+    "preview": "<style>\n  .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}\n  button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;cursor:pointer;min-height:44px}\n  button.ghost{background:#fff;color:#16283f;border:1.5px solid #b9c6d8}\n  button:disabled{opacity:.45;cursor:default}\n  #pv-board{background:#16283f;color:#e8effc;border-radius:8px;padding:12px 14px;font-size:16px;min-height:52px;font-variant-numeric:tabular-nums}\n<\/style>\n<div class=\"row\">\n  <button id=\"pv-add\" type=\"button\">マスを塗る<\/button>\n  <button id=\"pv-hint\" type=\"button\">ヒントを使う<\/button>\n  <button id=\"pv-undo\" class=\"ghost\" type=\"button\" disabled>ひとつ戻す<\/button>\n<\/div>\n<div id=\"pv-board\" aria-live=\"polite\"><\/div>\n<script>\n  let state = { painted: 0, hints: 0 };\n  const stack = [];\n  const board = document.getElementById(\"pv-board\");\n  const undoBtn = document.getElementById(\"pv-undo\");\n  function render() {\n    board.textContent = \"塗ったマス \" + state.painted + \" ／ ヒント \" + state.hints + \" 回\";\n    undoBtn.disabled = stack.length === 0;\n  }\n  function act(fn) { stack.push(structuredClone(state)); fn(); render(); }\n  document.getElementById(\"pv-add\").onclick = () => act(() => state.painted++);\n  document.getElementById(\"pv-hint\").onclick = () => act(() => { state.hints++; state.painted++; });\n  undoBtn.onclick = () => { const prev = stack.pop(); if (prev) { state = prev; render(); } };\n  render();\n<\/script>",
+    "preview_height": 260,
+    "note": "スナップショットに「経過時間」のような進み続ける値を入れると、戻すたびに時間が巻き戻って記録稼ぎができる。絵解き帖では時間とヒント数を保存側に残し、盤面だけ戻す線引きをした。何を巻き戻して何を残すかは作品ごとに決める。",
+    "desc": "絵解き帖・暗記カード帖・段取り帖で繰り返し使った型。逆操作を1つずつ書くと、ヒント表示や回数のような付随状態を取りこぼす。操作の直前に「戻したい状態まるごと」の深いコピーをスタックへ積み、戻すときはそれを復元するだけにする。"
+   },
+   {
+    "title": "Web Audio は先読みスケジューリングで鳴らす",
+    "tags": [
+     "web-audio",
+     "scheduling",
+     "music"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "let nextNoteTime = 0, step = 0, timerId = null;\nconst secondsPerStep = 60 / bpm / 2;   // 8分音符\nfunction scheduler() {\n  while (nextNoteTime < ctx.currentTime + 0.12) {  // 0.12秒先まで予約\n    playStep(step, nextNoteTime);                  // osc.start(when) で予約\n    nextNoteTime += secondsPerStep;\n    step = (step + 1) % steps.length;\n  }\n}\nfunction start() {\n  step = 0;\n  nextNoteTime = ctx.currentTime + 0.06;\n  timerId = setInterval(scheduler, 25);  // 25msごとに先読みを補充\n}\nfunction stop() { clearInterval(timerId); timerId = null; }",
+    "preview": "<style>\n  .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}\n  button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;cursor:pointer;min-height:44px}\n  #pv-dots{display:flex;gap:8px}\n  #pv-dots i{width:22px;height:22px;border-radius:50%;background:#d7e1f2;display:block}\n  #pv-dots i.on{background:#2f5fd0}\n  .hint{color:#4a5a70;font-size:13px}\n<\/style>\n<div class=\"row\"><button id=\"pv-play\" type=\"button\">メトロノームを鳴らす<\/button><div id=\"pv-dots\"><i><\/i><i><\/i><i><\/i><i><\/i><\/div><\/div>\n<p class=\"hint\">120BPMの4拍。音は0.12秒先まで予約され、丸の点灯は発音時刻に合わせて描きます。<\/p>\n<script>\n  const dots = document.querySelectorAll(\"#pv-dots i\");\n  const btn = document.getElementById(\"pv-play\");\n  let ctx = null, timerId = null, step = 0, nextTime = 0;\n  function click(when, accent) {\n    const osc = ctx.createOscillator(), gain = ctx.createGain();\n    osc.frequency.value = accent ? 1568 : 1046;\n    gain.gain.setValueAtTime(0.18, when);\n    gain.gain.exponentialRampToValueAtTime(0.001, when + 0.07);\n    osc.connect(gain).connect(ctx.destination);\n    osc.start(when); osc.stop(when + 0.08);\n  }\n  function scheduler() {\n    while (nextTime < ctx.currentTime + 0.12) {\n      const s = step, when = nextTime;\n      click(when, s === 0);\n      setTimeout(() => dots.forEach((d, i) => d.classList.toggle(\"on\", i === s)),\n        Math.max(0, (when - ctx.currentTime) * 1000));\n      nextTime += 0.5; step = (step + 1) % 4;\n    }\n  }\n  btn.onclick = () => {\n    if (timerId) { clearInterval(timerId); timerId = null; btn.textContent = \"メトロノームを鳴らす\";\n      dots.forEach(d => d.classList.remove(\"on\")); return; }\n    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();\n    ctx.resume();\n    step = 0; nextTime = ctx.currentTime + 0.06;\n    scheduler(); timerId = setInterval(scheduler, 25);\n    btn.textContent = \"止める\";\n  };\n<\/script>",
+    "preview_height": 250,
+    "note": "AudioContext はユーザー操作の中で生成・resume しないと無音になる（自動再生ポリシー）。停止は予約済みの音まで消せないので、先読みは0.1秒前後に留めると止めたときの余韻が短く済む。画面表示は音と別に、発音時刻までの差で setTimeout して合わせる。",
+    "desc": "和音帖の進行再生で使った型。setInterval のコールバックで直接鳴らすと、タブの負荷でリズムがよれる。タイマーは「少し先まで予約する係」に徹し、実際の発音時刻は AudioContext の時計（ctx.currentTime）で指定すると、多少タイマーが遅れても音は正確な時刻に鳴る。"
    }
   ]
  },
