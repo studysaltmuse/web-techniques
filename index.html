@@ -923,6 +923,38 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 320,
     "note": "打ち切りは「解なし」の判定ではないので、解の有無を数える用途には使わない。試行回数にも上限を付け、最後は既知の解（手作りの盤面など）へ落として、生成が失敗で終わらない形にする。",
     "desc": "水路帖の盤面生成で実際に効いた型。ランダム生成＋DFS（深さ優先探索）は、たまに桁違いに膨らむ試行を引いて画面が固まる。1試行に歩数上限（予算）を付け、超えたらその試行を捨てて別のシードで引き直すと、生成時間がほぼ一定になる（水路帖では最悪1.6秒が0.003秒級に）。上限は「普通の試行が収まる歩数の数倍」に置く。"
+   },
+   {
+    "title": "不可能な記録はクランプせず棄却する",
+    "tags": [
+     "localstorage",
+     "sanitize",
+     "validation",
+     "records"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "function sanitizeBest(raw, minPossible) {\n  if (!Number.isInteger(raw)) return null;      // 型が違う\n  if (raw < minPossible) return null;           // 不可能な記録は棄却（丸めない）\n  return Math.min(raw, 99999);                  // 上限だけはクランプでよい\n}\n\nfunction isRealDate(y, m, d) {\n  const dt = new Date(y, m - 1, d);\n  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;\n}",
+    "preview": "<style>\n  .pv-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}\n  .pv-row button{font-size:15px;padding:10px 14px;border:1px solid #8aa3c4;border-radius:8px;background:#fff;color:#16283f;cursor:pointer;min-height:48px}\n  .pv-out{font-size:15px;color:#16283f;background:#f2f5fa;border-radius:8px;padding:12px 14px;min-height:24px}\n  .pv-out b{color:#c73e2e}\n<\/style>\n<p style=\"font-size:14px;color:#4a5a70;margin:0 0 10px\">最短7手のパズルの自己ベストに、壊れた保存値が入っていたら？<\/p>\n<div class=\"pv-row\">\n  <button type=\"button\" data-v=\"5\">保存値 5手<\/button>\n  <button type=\"button\" data-v=\"9\">保存値 9手<\/button>\n  <button type=\"button\" data-v=\"x\">保存値 \"x\"<\/button>\n<\/div>\n<div class=\"pv-out\" id=\"pv-sanitize-out\" role=\"status\">ボタンを押すと判定します。<\/div>\n<script>\n  const out = document.getElementById(\"pv-sanitize-out\");\n  document.querySelectorAll(\"[data-v]\").forEach((b) => {\n    b.onclick = () => {\n      const raw = b.dataset.v === \"x\" ? \"x\" : Number(b.dataset.v);\n      if (!Number.isInteger(raw)) out.innerHTML = \"型が違うので<b>棄却<\/b>。記録なしとして扱います。\";\n      else if (raw < 7) out.innerHTML = raw + \"手は最短7手より少なくて不可能。<b>7手に丸めず棄却<\/b>します（丸めると嘘の最短記録になります）。\";\n      else out.innerHTML = raw + \"手はあり得る記録なので<b>そのまま採用<\/b>します。\";\n    };\n  });\n<\/script>",
+    "preview_height": 260,
+    "note": "「範囲外は全部棄却」ではなく、意味が壊れる方向だけ棄却し、無害な上限超過はクランプ、が使い分け。解放数や位のような派生値は保存せず記録から再計算すると、不整合が入り込まない。",
+    "desc": "保存データの数値を範囲内に丸める（クランプ）と、壊れた値が「立派な記録」に化ける。円盤の塔で、最短7手のはずの記録に5手が入っていたら、7に丸めるのではなく記録ごと捨てるのが正しい。存在しない日付（2月31日）や未来日の連続記録も同じ。"
+   },
+   {
+    "title": "日付文字列はローカルで作る（toISOString はUTC）",
+    "tags": [
+     "date",
+     "timezone",
+     "localstorage",
+     "streak"
+    ],
+    "level": "基本",
+    "lang": "js",
+    "code": "function todayStr(d = new Date()) {\n  const p = (n) => String(n).padStart(2, \"0\");\n  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;\n}\n// 悪い例: 日本時間の朝8時は UTC では前日23時\n// new Date().toISOString().slice(0, 10)  → 昨日の日付",
+    "preview": "<style>\n  .pv-date{font-size:15px;color:#16283f;background:#f2f5fa;border-radius:8px;padding:12px 14px;line-height:1.7}\n  .pv-date b{color:#c73e2e}\n  .pv-date code{background:#fff;border:1px solid #c9d4e4;border-radius:4px;padding:1px 5px;font-size:13px}\n<\/style>\n<div class=\"pv-date\" id=\"pv-date-out\" role=\"status\">計算中…<\/div>\n<script>\n  const now = new Date();\n  const p = (n) => String(n).padStart(2, \"0\");\n  const local = now.getFullYear() + \"-\" + p(now.getMonth() + 1) + \"-\" + p(now.getDate());\n  const utc = now.toISOString().slice(0, 10);\n  document.getElementById(\"pv-date-out\").innerHTML =\n    \"いまの時刻（この端末）: \" + p(now.getHours()) + \":\" + p(now.getMinutes()) + \"<br>\" +\n    \"ローカルで組み立てた今日: <code>\" + local + \"<\/code><br>\" +\n    \"toISOString の今日（UTC）: <code>\" + utc + \"<\/code>\" +\n    (local === utc ? \"<br>いまは一致していますが、日本では午前9時までずれます。\" : \"<br><b>いま、ずれています。<\/b>これが早朝に前日になる正体です。\");\n<\/script>",
+    "preview_height": 230,
+    "note": "連続日数や「今日のお題」のような日付キー全般に効く。日付の加算も文字列を Date に戻してから行い、月末・うるう年は実在日付チェックとセットで。",
+    "desc": "`new Date().toISOString().slice(0, 10)` はUTCの日付なので、日本では午前9時まで「昨日」になる。底値帖で日付の初期値が早朝に前日になっていた。今日の日付文字列はローカルの年月日から組み立てる。"
    }
   ]
  },
@@ -970,8 +1002,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "js",
     "code": "tablist.addEventListener(\"keydown\", (e) => {\n  const tabs = [...tablist.querySelectorAll('[role=\"tab\"]')];\n  const i = tabs.indexOf(document.activeElement);\n  if (i < 0) return;\n  let next = null;\n  if (e.key === \"ArrowRight\") next = tabs[(i + 1) % tabs.length];\n  if (e.key === \"ArrowLeft\") next = tabs[(i - 1 + tabs.length) % tabs.length];\n  if (e.key === \"Home\") next = tabs[0];\n  if (e.key === \"End\") next = tabs.at(-1);\n  if (next) { e.preventDefault(); next.focus(); selectTab(next); }\n});",
-    "preview": "",
-    "preview_height": 180,
+    "preview": "<style>\n  [role=\"tablist\"]{display:flex;gap:4px;border-bottom:2px solid #c9d4e4}\n  [role=\"tab\"]{font-size:15px;padding:10px 18px;border:0;background:none;cursor:pointer;min-height:48px;color:#4a5a70;border-bottom:3px solid transparent;margin-bottom:-2px}\n  [role=\"tab\"][aria-selected=\"true\"]{color:#16283f;font-weight:700;border-bottom-color:#c73e2e}\n  [role=\"tab\"]:focus-visible{outline:3px solid #2f5fd0;outline-offset:-3px}\n  [role=\"tabpanel\"]{padding:14px 4px;font-size:15px;color:#16283f}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<div role=\"tablist\" aria-label=\"見本タブ\" id=\"pv-tabs\">\n  <button role=\"tab\" id=\"pv-tab-0\" aria-controls=\"pv-panel-0\" aria-selected=\"true\">朝の支度<\/button>\n  <button role=\"tab\" id=\"pv-tab-1\" aria-controls=\"pv-panel-1\" aria-selected=\"false\" tabindex=\"-1\">昼の支度<\/button>\n  <button role=\"tab\" id=\"pv-tab-2\" aria-controls=\"pv-panel-2\" aria-selected=\"false\" tabindex=\"-1\">夜の支度<\/button>\n<\/div>\n<div role=\"tabpanel\" id=\"pv-panel-0\" aria-labelledby=\"pv-tab-0\">水筒・帽子・日焼け止め。<\/div>\n<div role=\"tabpanel\" id=\"pv-panel-1\" aria-labelledby=\"pv-tab-1\" hidden>弁当・箸・おしぼり。<\/div>\n<div role=\"tabpanel\" id=\"pv-panel-2\" aria-labelledby=\"pv-tab-2\" hidden>懐中電灯・上着・充電器。<\/div>\n<p class=\"hint\">タブにフォーカスして ← → / Home / End で移動できます。Tab キーの到達点は選択中の1つだけです。<\/p>\n<script>\n  const tablist = document.getElementById(\"pv-tabs\");\n  function selectTab(tab) {\n    tablist.querySelectorAll('[role=\"tab\"]').forEach((t) => {\n      const on = t === tab;\n      t.setAttribute(\"aria-selected\", String(on));\n      t.tabIndex = on ? 0 : -1;\n      document.getElementById(t.getAttribute(\"aria-controls\")).hidden = !on;\n    });\n  }\n  tablist.addEventListener(\"click\", (e) => {\n    const tab = e.target.closest('[role=\"tab\"]');\n    if (tab) selectTab(tab);\n  });\n  tablist.addEventListener(\"keydown\", (e) => {\n    const tabs = [...tablist.querySelectorAll('[role=\"tab\"]')];\n    const i = tabs.indexOf(document.activeElement);\n    if (i < 0) return;\n    let next = null;\n    if (e.key === \"ArrowRight\") next = tabs[(i + 1) % tabs.length];\n    if (e.key === \"ArrowLeft\") next = tabs[(i - 1 + tabs.length) % tabs.length];\n    if (e.key === \"Home\") next = tabs[0];\n    if (e.key === \"End\") next = tabs.at(-1);\n    if (next) { e.preventDefault(); next.focus(); selectTab(next); }\n  });\n<\/script>",
+    "preview_height": 250,
     "note": "role=\"tab\" / \"tabpanel\" と aria-controls / aria-labelledby の対応付けまでやって完成。アイコンだけのボタンには aria-label。",
     "desc": "タブは矢印キーで移動し、選択中のタブだけが Tab キーの到達点になるのが標準作法。Study Salt のタブで実装済み。"
    }
@@ -1006,8 +1038,8 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "level": "応用",
     "lang": "html",
     "code": "<meta name=\"theme-color\" content=\"#fcfcfa\">\n<script>\n  try {\n    const saved = localStorage.getItem(\"theme\");\n    const theme = saved || (matchMedia(\"(prefers-color-scheme: dark)\").matches ? \"dark\" : \"light\");\n    document.documentElement.dataset.theme = theme;\n  } catch {}\n<\/script>\n<style>\n  :root { color-scheme: light; }\n  [data-theme=\"dark\"] { color-scheme: dark; }\n<\/style>",
-    "preview": "",
-    "preview_height": 180,
+    "preview": "<style>\n  .pv-card{--bg:#fcfcfa;--fg:#16283f;--muted:#4a5a70;--line:#c9d4e4;background:var(--bg);color:var(--fg);\n    border:1px solid var(--line);border-radius:12px;padding:16px;max-width:340px;transition:background 200ms ease-out,color 200ms ease-out}\n  .pv-card[data-theme=\"dark\"]{--bg:#16283f;--fg:#f2f5fa;--muted:#b9c6da;--line:#3a5578;color-scheme:dark}\n  .pv-card h3{margin:0 0 6px;font-size:17px}\n  .pv-card p{margin:0 0 12px;font-size:14px;color:var(--muted)}\n  .pv-card button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#c73e2e;color:#fff;cursor:pointer;min-height:48px}\n<\/style>\n<div class=\"pv-card\" id=\"pv-theme-card\">\n  <h3>今日の支度<\/h3>\n  <p id=\"pv-theme-state\">いまは明るいテーマです。切り替えても文字は読めるまま。<\/p>\n  <button id=\"pv-theme-btn\" type=\"button\" aria-pressed=\"false\">暗いテーマにする<\/button>\n<\/div>\n<script>\n  const card = document.getElementById(\"pv-theme-card\");\n  const btn = document.getElementById(\"pv-theme-btn\");\n  const state = document.getElementById(\"pv-theme-state\");\n  btn.onclick = () => {\n    const dark = card.dataset.theme !== \"dark\";\n    card.dataset.theme = dark ? \"dark\" : \"light\";\n    btn.setAttribute(\"aria-pressed\", String(dark));\n    btn.textContent = dark ? \"明るいテーマにする\" : \"暗いテーマにする\";\n    state.textContent = dark ? \"いまは暗いテーマです。color-scheme も合わせて切り替わります。\" : \"いまは明るいテーマです。切り替えても文字は読めるまま。\";\n  };\n<\/script>",
+    "preview_height": 240,
     "note": "color-scheme を指定するとスクロールバーやフォーム部品もテーマに合う。",
     "desc": "保存したテーマを CSS より前に適用しないと、一瞬だけ反対のテーマが見える。head 内の小さなスクリプトで先に属性を付ける。theme-color と color-scheme も合わせる。"
    },
