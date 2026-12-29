@@ -418,6 +418,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 268,
     "note": "placeholder はラベルの代わりにならない（入力すると消える）。エラーは欄の近くに「何が・どう直すか」を書く。",
     "desc": "label を紐付けるとタップ領域が広がり読み上げも正しくなる。autocomplete で自動入力を効かせ、inputmode でモバイルのキーボードを最適化する。入力欄の文字は16px以上（iOSの自動ズーム防止）。"
+   },
+   {
+    "title": "datalist で候補つき入力（自由入力＋補完）",
+    "tags": [
+     "datalist",
+     "input",
+     "autocomplete",
+     "form"
+    ],
+    "level": "基本",
+    "lang": "html",
+    "code": "<label for=\"cat\">分類<\/label>\n<input id=\"cat\" name=\"cat\" list=\"cat-list\" autocomplete=\"off\"\n       placeholder=\"例: 食費（候補から選ぶか自由入力）\">\n<datalist id=\"cat-list\">\n  <option value=\"食費\"><\/option>\n  <option value=\"住居\"><\/option>\n  <option value=\"交通\"><\/option>\n  <option value=\"娯楽\"><\/option>\n<\/datalist>",
+    "preview": "<style>\n  .field{display:grid;gap:8px;max-width:420px}\n  .field label{font-weight:700}\n  .field input{min-height:48px;padding:10px 14px;font-size:16px;border:1.5px solid #9db2cc;\n    border-radius:10px;background:#fff;color:#16283f}\n  .field input:focus-visible{outline:3px solid #2f5fd0;outline-offset:2px}\n<\/style>\n<div class=\"field\">\n  <label for=\"pv-cat\">分類<\/label>\n  <input id=\"pv-cat\" list=\"pv-cat-list\" autocomplete=\"off\" placeholder=\"「し」と打つか、欄を押してみてください\">\n  <datalist id=\"pv-cat-list\">\n    <option value=\"食費\"><\/option>\n    <option value=\"住居\"><\/option>\n    <option value=\"交通\"><\/option>\n    <option value=\"娯楽\"><\/option>\n    <option value=\"書籍\"><\/option>\n  <\/datalist>\n<\/div>\n<p class=\"hint\">候補にない分類（例: 旅行）もそのまま打てます。補完は補助で、入力の制限ではありません。<\/p>",
+    "preview_height": 230,
+    "note": "datalist は「候補の提示」であって検証ではない。候補外を禁止したいなら保存時に値の検証を別に書く。候補の見た目と出し方はブラウザ任せで、iframe の中では候補一覧が枠に切れることがある。候補は既存データから作り直すと、使うほど当たる補完になる。",
+    "desc": "分類や材料名のように「よく使う値は決まっているが、新しい値も許したい」入力に効く。`<input list>` と `<datalist>` を結ぶだけで、ブラウザ標準の候補表示・絞り込み・キーボード操作が付く。select と違って候補外の自由入力も通るので、台帳系ツールの分類欄や検索欄の型になる。"
    }
   ]
  },
@@ -624,6 +640,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 300,
     "note": "縦書きでは width と height の意味が入れ替わる感覚になる（行の長さは height で決まる）。スクロールは横方向になるので、はみ出しは overflow-x で受ける。句読点・閉じ括弧の禁則処理はブラウザ任せだと行頭に来ることがある（原稿帖の残課題）。",
     "desc": "原稿帖で使った型。writing-mode: vertical-rl を付けると、テキストは上から下へ流れ、行は右から左へ進む日本語の縦組みになる。原稿用紙・短冊・背表紙のような「和の版面」はこれだけで作れる。横書きのUIの中に縦書きの面を1つ置くと、それ自体が大胆さの1か所になる。"
+   },
+   {
+    "title": "ホバーはマウスだけに: @media (hover: hover)",
+    "tags": [
+     "hover",
+     "pointer",
+     "media-query",
+     "touch"
+    ],
+    "level": "基本",
+    "lang": "css",
+    "code": ".card {\n  border: 1.5px solid var(--outline);\n  transition: transform 160ms ease-out, box-shadow 160ms ease-out;\n}\n/* ホバーできる環境（マウス・トラックパッド）だけ浮かせる */\n@media (hover: hover) and (pointer: fine) {\n  .card:hover {\n    transform: translateY(-3px);\n    box-shadow: 0 10px 24px rgba(22, 40, 63, .16);\n  }\n}\n/* キーボードではホバーと同等の手がかりを出す */\n.card:focus-visible {\n  outline: 3px solid var(--primary);\n  outline-offset: 3px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .card { transition: none; }\n  .card:hover { transform: none; }\n}",
+    "preview": "<style>\n  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}\n  .card{display:block;padding:18px 16px;border:1.5px solid #b9c6d8;border-radius:14px;background:#fff;\n    color:#16283f;text-decoration:none;transition:transform 160ms ease-out,box-shadow 160ms ease-out}\n  .card b{display:block;font-size:17px;margin-bottom:4px}\n  .card span{color:#4a5a70;font-size:13.5px}\n  @media (hover:hover) and (pointer:fine){\n    .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(22,40,63,.16);border-color:#2f5fd0}\n  }\n  .card:focus-visible{outline:3px solid #2f5fd0;outline-offset:3px}\n  @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}\n<\/style>\n<div class=\"cards\">\n  <a class=\"card\" href=\"#\" onclick=\"return false\"><b>朝の帖<\/b><span>マウスを乗せると浮きます<\/span><\/a>\n  <a class=\"card\" href=\"#\" onclick=\"return false\"><b>夜の帖<\/b><span>タッチでは浮いたまま残りません<\/span><\/a>\n<\/div>\n<p class=\"hint\">Tabキーでフォーカスすると、ホバーなしでも枠で位置が分かります。<\/p>",
+    "preview_height": 250,
+    "note": "(hover: hover) は「主入力がホバーできる」判定で、タッチ対応ノートPCではマウス側として扱われる。ホバーでしか出ない情報（ツールチップだけの説明など）は作らない。押した直後の状態は :active で別に示す。",
+    "desc": "タッチ端末ではタップした要素に :hover が残り続け、「押したカードだけ浮いたまま」になる。ホバー演出は `@media (hover: hover) and (pointer: fine)` の中に入れ、指で触る環境には最初から適用しない。キーボード向けの :focus-visible は別に用意し、ホバーの有無で情報が欠けないようにする。"
    }
   ]
  },
@@ -958,6 +990,23 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 230,
     "note": "連続日数や「今日のお題」のような日付キー全般に効く。日付の加算も文字列を Date に戻してから行い、月末・うるう年は実在日付チェックとセットで。",
     "desc": "`new Date().toISOString().slice(0, 10)` はUTCの日付なので、日本では午前9時まで「昨日」になる。底値帖で日付の初期値が早朝に前日になっていた。今日の日付文字列はローカルの年月日から組み立てる。"
+   },
+   {
+    "title": "Intl.Segmenter で「見た目の1文字」を数える",
+    "tags": [
+     "intl",
+     "segmenter",
+     "grapheme",
+     "emoji",
+     "string"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "const segmenter = (\"Segmenter\" in Intl)\n  ? new Intl.Segmenter(\"ja\", { granularity: \"grapheme\" })\n  : null;\n\nfunction graphemes(text) {\n  if (segmenter) return [...segmenter.segment(text)].map(s => s.segment);\n  return Array.from(text); // 旧環境向け: 絵文字の合字は分かれるが落ちない\n}\n\ngraphemes(\"家族👨‍👩‍👧‍👦と🇯🇵\").length; // 5（length だと 18）\n\n// 残り文字数は grapheme 数で数え、切り捨ては境界を壊さない\nfunction clampGraphemes(text, max) {\n  const parts = graphemes(text);\n  return parts.length <= max ? text : parts.slice(0, max).join(\"\");\n}",
+    "preview": "<style>\n  .box{display:grid;gap:10px;max-width:480px}\n  .box label{font-weight:700}\n  .box input{min-height:48px;padding:10px 14px;font-size:16px;border:1.5px solid #9db2cc;\n    border-radius:10px;background:#fff;color:#16283f}\n  .counts{display:flex;gap:10px;flex-wrap:wrap}\n  .counts div{background:#fff;border:1.5px solid #b9c6d8;border-radius:10px;padding:8px 14px}\n  .counts b{font-size:20px;font-variant-numeric:tabular-nums}\n  .counts span{display:block;font-size:12.5px;color:#4a5a70}\n<\/style>\n<div class=\"box\">\n  <label for=\"pv-text\">数えてみる文字<\/label>\n  <input id=\"pv-text\" value=\"家族👨‍👩‍👧‍👦と🇯🇵\">\n  <div class=\"counts\">\n    <div><b id=\"pv-g\">–<\/b><span>見た目の文字数（Segmenter）<\/span><\/div>\n    <div><b id=\"pv-l\">–<\/b><span>String.length<\/span><\/div>\n  <\/div>\n<\/div>\n<p class=\"hint\">絵文字を足したり消したりしてみてください。左だけが人の数え方に合います。<\/p>\n<script>\n  var seg = (\"Segmenter\" in Intl) ? new Intl.Segmenter(\"ja\",{granularity:\"grapheme\"}) : null;\n  var input = document.getElementById(\"pv-text\");\n  function update(){\n    var t = input.value;\n    var g = seg ? [...seg.segment(t)].length : Array.from(t).length;\n    document.getElementById(\"pv-g\").textContent = g;\n    document.getElementById(\"pv-l\").textContent = t.length;\n  }\n  input.addEventListener(\"input\", update); update();\n<\/script>",
+    "preview_height": 270,
+    "note": "maxlength 属性はUTF-16単位で効くため、絵文字を含む入力では想定より早く止まる。制限はJS側で grapheme 数を見て、超えたら知らせるか境界で切る。Segmenter は単語分割（granularity: \"word\"）にも使えるが、日本語の分かち書き精度は辞書次第なので用途を限る。",
+    "desc": "`String.length` はUTF-16単位の数で、絵文字や結合文字では見た目とずれる（家族の絵文字1つで11になる）。文字数制限・残り文字数・1文字ずつの演出では `Intl.Segmenter` の grapheme 分割が「人が数える1文字」に一致する。未対応環境では `Array.from`（コードポイント単位）に落とす。"
    }
   ]
  },
