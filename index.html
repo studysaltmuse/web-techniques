@@ -227,6 +227,11 @@ try {
   }
   .toast.show{opacity:1; transform:translate(-50%,0)}
 
+
+  .layout>*{min-width:0}
+  .entry{min-width:0}
+  .entry p,.note,.tag,.side-note,.result-line{overflow-wrap:anywhere}
+  .meta,.code-head,.preview-head{min-width:0}
   @media (max-width:820px){
     .topbar-inner{flex-wrap:wrap;padding-block:8px;row-gap:4px}
     .brand{min-height:48px;align-items:center}
