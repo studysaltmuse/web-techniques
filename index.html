@@ -661,6 +661,38 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 250,
     "note": "(hover: hover) は「主入力がホバーできる」判定で、タッチ対応ノートPCではマウス側として扱われる。ホバーでしか出ない情報（ツールチップだけの説明など）は作らない。押した直後の状態は :active で別に示す。",
     "desc": "タッチ端末ではタップした要素に :hover が残り続け、「押したカードだけ浮いたまま」になる。ホバー演出は `@media (hover: hover) and (pointer: fine)` の中に入れ、指で触る環境には最初から適用しない。キーボード向けの :focus-visible は別に用意し、ホバーの有無で情報が欠けないようにする。"
+   },
+   {
+    "title": "color-mix() で状態色をトークンから派生させる",
+    "tags": [
+     "color-mix",
+     "tokens",
+     "hover",
+     "disabled"
+    ],
+    "level": "応用",
+    "lang": "css",
+    "code": ":root {\n  --primary: #2f5fd0;\n  --surface: #ffffff;\n  --on-surface: #16283f;\n}\n.btn {\n  background: var(--primary);\n  color: #fff;\n}\n@media (hover: hover) and (pointer: fine) {\n  .btn:hover { background: color-mix(in srgb, var(--primary) 85%, #000); }\n}\n.card[aria-pressed=\"true\"] {\n  /* 選択中は primary を surface に 10% 混ぜた淡い面＋濃い枠 */\n  background: color-mix(in srgb, var(--primary) 10%, var(--surface));\n  border-color: var(--primary);\n}\n.btn:disabled {\n  background: color-mix(in srgb, var(--on-surface) 18%, var(--surface));\n  color: color-mix(in srgb, var(--on-surface) 55%, var(--surface));\n}",
+    "preview": "<style>\n  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}\n  .btn{border:0;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;\n    background:#2f5fd0;color:#fff;min-height:48px}\n  @media (hover:hover) and (pointer:fine){.btn:hover{background:color-mix(in srgb,#2f5fd0 85%,#000)}}\n  .btn:disabled{background:color-mix(in srgb,#16283f 18%,#fff);color:color-mix(in srgb,#16283f 55%,#fff);cursor:not-allowed}\n  .card{border:1.5px solid #b9c6d8;border-radius:12px;padding:14px 16px;background:#fff;color:#16283f;cursor:pointer;min-height:48px;font-size:15px}\n  .card[aria-pressed=\"true\"]{background:color-mix(in srgb,#2f5fd0 10%,#fff);border-color:#2f5fd0;font-weight:700}\n<\/style>\n<div class=\"row\">\n  <button class=\"btn\" type=\"button\">保存する<\/button>\n  <button class=\"btn\" type=\"button\" disabled>保存する（無効）<\/button>\n<\/div>\n<div class=\"row\">\n  <button class=\"card\" type=\"button\" aria-pressed=\"false\" onclick=\"this.setAttribute('aria-pressed', this.getAttribute('aria-pressed')!=='true')\">朝の帖<\/button>\n  <button class=\"card\" type=\"button\" aria-pressed=\"true\" onclick=\"this.setAttribute('aria-pressed', this.getAttribute('aria-pressed')!=='true')\">夜の帖（選択中）<\/button>\n<\/div>\n<p class=\"hint\">カードを押すと選択状態が切り替わります。淡い背景は primary 10%＋白の color-mix です。<\/p>",
+    "preview_height": 260,
+    "note": "混ぜる割合は見た目で決めてよいが、文字色を派生させたらコントラスト4.5:1を必ず測る（淡くしすぎが一番多い失敗）。in srgb は直感的、in oklab は中間色が濁りにくい。古いブラウザ向けには通常の background を先に書いてフォールバックにする。",
+    "desc": "hover・選択中・無効・淡い背景のような「同じ色の濃淡」を、hexを増やさずに役割トークンから作れるのが color-mix()。テーマ切替で --primary が変われば派生色も全部ついてくるので、ダークモード用の色表を別に持たなくて済む。工房では選択中のカードの淡背景や、ボタンの hover をこれで出している。"
+   },
+   {
+    "title": "text-wrap: balance / pretty で折り返しを整える",
+    "tags": [
+     "text-wrap",
+     "typography",
+     "heading",
+     "widow"
+    ],
+    "level": "基本",
+    "lang": "css",
+    "code": "h1, h2, .card-title {\n  text-wrap: balance;   /* 見出しは行の長さを均す（目安6行まで） */\n}\np, li, .note {\n  text-wrap: pretty;    /* 本文は最終行の孤立を避ける */\n}",
+    "preview": "<style>\n  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:560px}\n  .col{border:1.5px solid #b9c6d8;border-radius:12px;padding:14px 16px;background:#fff}\n  .col b{display:block;font-size:12px;color:#4a5a70;margin:0 0 8px}\n  .col h3{margin:0 0 8px;font-size:20px;line-height:1.45;color:#16283f}\n  .col p{margin:0;font-size:14px;line-height:1.7;color:#33465e}\n  .bal h3{text-wrap:balance} .bal p{text-wrap:pretty}\n<\/style>\n<div class=\"cols\">\n  <div class=\"col\"><b>通常の折り返し<\/b>\n    <h3>朝の市場で見つけた小さな道具たち<\/h3>\n    <p>工房の棚には、作りかけの帖と、昨日の失敗のメモが並んでいる。どれも次の作品の種になる。<\/p>\n  <\/div>\n  <div class=\"col bal\"><b>balance / pretty<\/b>\n    <h3>朝の市場で見つけた小さな道具たち<\/h3>\n    <p>工房の棚には、作りかけの帖と、昨日の失敗のメモが並んでいる。どれも次の作品の種になる。<\/p>\n  <\/div>\n<\/div>\n<p class=\"hint\">右は見出しの行長が均され、本文の最終行も短くなりすぎていません（幅で見え方は変わります）。<\/p>",
+    "preview_height": 300,
+    "note": "balance は長い本文に付けない（計算が重く、効果も薄い。見出しと短いラベル専用）。pretty は段落全体の折り返しを変えるので、行数が変わって高さが跳ねる場所では確認してから使う。",
+    "desc": "見出しが「最後の行に1文字だけ」になる折り返しは、text-wrap: balance で行長を均すと消える。本文の最終行が短すぎる（ウィドウ）のは text-wrap: pretty が抑える。どちらもJSなし・1行で、対応していないブラウザでは通常の折り返しに戻るだけなので、入れて損がない。"
    }
   ]
  },
@@ -1012,6 +1044,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 270,
     "note": "maxlength 属性はUTF-16単位で効くため、絵文字を含む入力では想定より早く止まる。制限はJS側で grapheme 数を見て、超えたら知らせるか境界で切る。Segmenter は単語分割（granularity: \"word\"）にも使えるが、日本語の分かち書き精度は辞書次第なので用途を限る。",
     "desc": "`String.length` はUTF-16単位の数で、絵文字や結合文字では見た目とずれる（家族の絵文字1つで11になる）。文字数制限・残り文字数・1文字ずつの演出では `Intl.Segmenter` の grapheme 分割が「人が数える1文字」に一致する。未対応環境では `Array.from`（コードポイント単位）に落とす。"
+   },
+   {
+    "title": "AbortController でイベントとfetchをまとめて止める",
+    "tags": [
+     "abortcontroller",
+     "event",
+     "fetch",
+     "cleanup"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "let controller = null;\n\nfunction startRound() {\n  controller?.abort();          // 前の盤面のリスナーと通信を一括で止める\n  controller = new AbortController();\n  const { signal } = controller;\n\n  boardEl.addEventListener(\"click\", onCellClick, { signal });\n  window.addEventListener(\"keydown\", onKey, { signal });\n  fetch(\"/api/hint\", { signal })\n    .then(r => r.json())\n    .then(showHint)\n    .catch(err => {\n      if (err.name === \"AbortError\") return;  // 自分で止めた分は無視\n      showError(\"ヒントを取得できませんでした\");\n    });\n}\n\nfunction endRound() {\n  controller?.abort();          // removeEventListener を並べなくてよい\n  controller = null;\n}",
+    "preview": "",
+    "preview_height": 180,
+    "note": "abort した signal は再利用できないので、世代ごとに新しい AbortController を作る。fetch の AbortError はエラー表示にしない（自分の操作の結果なので）。setTimeout は signal では止まらないため、タイマーは clearTimeout か世代番号と併用する。",
+    "desc": "画面を描き直すたびに addEventListener を足すと、古いリスナーが残って二重に動く。AbortController の signal を渡しておけば、abort() 1回でその世代のリスナーと fetch を全部止められる。「世代番号で古い結果を捨てる」の受け身版ではなく、そもそも届かなくする積極版で、モード切替・盤面リセット・検索の連打で効く。"
    }
   ]
  },
