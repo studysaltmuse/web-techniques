@@ -693,6 +693,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 300,
     "note": "balance は長い本文に付けない（計算が重く、効果も薄い。見出しと短いラベル専用）。pretty は段落全体の折り返しを変えるので、行数が変わって高さが跳ねる場所では確認してから使う。",
     "desc": "見出しが「最後の行に1文字だけ」になる折り返しは、text-wrap: balance で行長を均すと消える。本文の最終行が短すぎる（ウィドウ）のは text-wrap: pretty が抑える。どちらもJSなし・1行で、対応していないブラウザでは通常の折り返しに戻るだけなので、入れて損がない。"
+   },
+   {
+    "title": ":user-invalid で「触った後だけ」エラーを出す",
+    "tags": [
+     "form",
+     "validation",
+     "user-invalid",
+     "user-valid"
+    ],
+    "level": "基本",
+    "lang": "css",
+    "code": "input { border: 1.5px solid var(--outline); }\ninput:user-invalid { border-color: #b3261e; }\ninput:user-valid { border-color: #2e7d32; }\n/* エラー文も同じ条件で出す（色だけに頼らない） */\n.field:has(input:user-invalid) .error { display: block; }\n.error { display: none; color: #b3261e; }",
+    "preview": "<style>\n  .field{max-width:320px}\n  label{display:block;font-weight:700;margin-bottom:6px}\n  input{width:100%;box-sizing:border-box;font-size:16px;min-height:48px;padding:10px 12px;border:1.5px solid #8a97a8;border-radius:8px}\n  input:user-invalid{border-color:#b3261e;outline:2px solid #f3c2bf}\n  input:user-valid{border-color:#2e7d32}\n  .error{display:none;color:#b3261e;font-size:14px;margin:6px 0 0}\n  .field:has(input:user-invalid) .error{display:block}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<div class=\"field\">\n  <label for=\"pv-mail\">メールアドレス<\/label>\n  <input id=\"pv-mail\" type=\"email\" required placeholder=\"you@example.com\" autocomplete=\"email\">\n  <p class=\"error\">メールアドレスの形になっていません（@ が必要です）。<\/p>\n<\/div>\n<p class=\"hint\">開いた直後は赤くなりません。適当に入力して欄の外を押すと赤くなり、正しく入れると緑になります。<\/p>",
+    "preview_height": 260,
+    "note": "対応ブラウザでは Baseline 2023 以降。古い環境向けに JS の blur 判定を足す場合も、色だけでなくエラー文と aria-describedby で理由を伝える。",
+    "desc": "`:invalid` は読み込み直後から空の必須欄を赤くしてしまう。`:user-invalid` は利用者が入力して離れた後（または送信を試みた後）にだけ当たるので、開いた瞬間に怒らないフォームになる。工房の実用ツールで入力欄が増えるほど効く。"
    }
   ]
  },
@@ -1060,6 +1076,38 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 180,
     "note": "abort した signal は再利用できないので、世代ごとに新しい AbortController を作る。fetch の AbortError はエラー表示にしない（自分の操作の結果なので）。setTimeout は signal では止まらないため、タイマーは clearTimeout か世代番号と併用する。",
     "desc": "画面を描き直すたびに addEventListener を足すと、古いリスナーが残って二重に動く。AbortController の signal を渡しておけば、abort() 1回でその世代のリスナーと fetch を全部止められる。「世代番号で古い結果を捨てる」の受け身版ではなく、そもそも届かなくする積極版で、モード切替・盤面リセット・検索の連打で効く。"
+   },
+   {
+    "title": "Pointer Events で押す長さと筆の速さを測る",
+    "tags": [
+     "pointer-events",
+     "setPointerCapture",
+     "canvas",
+     "long-press"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "const pad = document.querySelector(\"#pad\");\nlet downAt = 0, last = null;\npad.addEventListener(\"pointerdown\", (e) => {\n  pad.setPointerCapture(e.pointerId);\n  downAt = performance.now();\n  last = { x: e.offsetX, y: e.offsetY, t: downAt };\n});\npad.addEventListener(\"pointermove\", (e) => {\n  if (!last) return;\n  const dt = Math.max(1, performance.now() - last.t);\n  const speed = Math.hypot(e.offsetX - last.x, e.offsetY - last.y) / dt; // px/ms\n  const width = Math.max(1.5, 9 - speed * 6); // 速いほど細く\n  drawLine(last, { x: e.offsetX, y: e.offsetY }, width);\n  last = { x: e.offsetX, y: e.offsetY, t: performance.now() };\n});\nfunction finish() {\n  if (!last) return;\n  const held = performance.now() - downAt;\n  send(held < 180 ? \"短点\" : \"長点\");\n  last = null;\n}\npad.addEventListener(\"pointerup\", finish);\npad.addEventListener(\"pointercancel\", finish);",
+    "preview": "<style>\n  #pv-pad{height:150px;border:1.5px solid #8a97a8;border-radius:12px;background:#fffdf4;touch-action:none;position:relative;overflow:hidden;cursor:pointer}\n  #pv-pad canvas{position:absolute;inset:0;width:100%;height:100%}\n  #pv-out{font-weight:700;margin:10px 0 4px;min-height:24px}\n  .hint{font-size:13px;color:#4a5a70;margin:0}\n<\/style>\n<div id=\"pv-pad\" role=\"button\" tabindex=\"0\" aria-label=\"押して描く見本\"><canvas id=\"pv-cv\" width=\"640\" height=\"300\"><\/canvas><\/div>\n<p id=\"pv-out\">押して描いてみてください。<\/p>\n<p class=\"hint\">ゆっくり描くと太く、速く描くと細くなります。短く押すと「短点」、長く押すと「長点」と出ます。<\/p>\n<script>\n  const pad=document.getElementById(\"pv-pad\"), cv=document.getElementById(\"pv-cv\"), out=document.getElementById(\"pv-out\");\n  const ctx=cv.getContext(\"2d\"); ctx.lineCap=\"round\"; ctx.strokeStyle=\"#26303c\";\n  let downAt=0,last=null;\n  function pos(e){const r=pad.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height,t:performance.now()};}\n  pad.addEventListener(\"pointerdown\",e=>{pad.setPointerCapture(e.pointerId);downAt=performance.now();last=pos(e);});\n  pad.addEventListener(\"pointermove\",e=>{if(!last)return;const p=pos(e);const dt=Math.max(1,p.t-last.t);const speed=Math.hypot(p.x-last.x,p.y-last.y)/dt;ctx.lineWidth=Math.max(2,16-speed*10);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});\n  function fin(){if(!last)return;const held=Math.round(performance.now()-downAt);out.textContent=(held<180?\"短点\":\"長点\")+\"（\"+held+\"ms 押しました）\";last=null;}\n  pad.addEventListener(\"pointerup\",fin);pad.addEventListener(\"pointercancel\",fin);\n<\/script>",
+    "preview_height": 300,
+    "note": "描画用要素には `touch-action: none` が必須（ないとタッチでスクロールに取られて pointercancel になる）。逆にスクロールさせたい場所では付けない。キーボード操作の代替（スペースキー等）も用意する。",
+    "desc": "マウス・タッチ・ペンを1つのイベントで扱うのが Pointer Events。電信帖の「押す長さで短点／長点」も、書初め帖の「速いと細い筆」もこれで作れる。`setPointerCapture` を取ると、要素の外へ指がずれても pointerup を受け取れる。`pointercancel`（着信やスクロール割り込み）も必ず同じ後片付けに通す。"
+   },
+   {
+    "title": "動的計画法で「一番なめらかな道」を選ぶ",
+    "tags": [
+     "dynamic-programming",
+     "dp",
+     "optimization",
+     "solver"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "// stages: 段ごとの選択肢配列、cost(a,b): a→b の費用\nfunction smoothestPath(stages, cost) {\n  let dp = stages[0].map(() => 0);       // 段0は費用0\n  const parents = [];\n  for (let s = 1; s < stages.length; s++) {\n    const next = [], parent = [];\n    stages[s].forEach((b, j) => {\n      let best = Infinity, bestI = 0;\n      stages[s - 1].forEach((a, i) => {\n        const c = dp[i] + cost(a, b);\n        if (c < best) { best = c; bestI = i; }\n      });\n      next[j] = best; parent[j] = bestI;\n    });\n    dp = next; parents.push(parent);\n  }\n  let j = dp.indexOf(Math.min(...dp));\n  const path = [stages.at(-1)[j]];\n  for (let s = stages.length - 1; s >= 1; s--) {\n    j = parents[s - 1][j];\n    path.unshift(stages[s - 1][j]);\n  }\n  return { path, total: Math.min(...dp) };\n}",
+    "preview": "<style>\n  .row{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}\n  .cell{min-width:64px;min-height:48px;display:grid;place-items:center;border:1.5px solid #8a97a8;border-radius:10px;background:#fff;font-weight:700;padding:4px 8px}\n  .cell.on{background:#26303c;color:#fff;border-color:#26303c}\n  button{min-height:48px;padding:10px 18px;border:0;border-radius:10px;background:#c73e2e;color:#fff;font-weight:700;cursor:pointer}\n  #pv-dp-out{font-weight:700;margin:10px 0}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<div id=\"pv-dp\"><\/div>\n<button id=\"pv-dp-btn\" type=\"button\">一番なめらかな道を探す<\/button>\n<p id=\"pv-dp-out\">和音の最低音の候補が段ごとに並んでいます。<\/p>\n<p class=\"hint\">費用は隣の段との音の移動（半音）。全部の組み合わせは 3×3×3×3=81 通りでも、DP は各段で最安だけ覚えて進みます。<\/p>\n<script>\n  const stages=[[48,52,55],[53,57,60],[55,59,62],[48,52,55]];\n  const box=document.getElementById(\"pv-dp\");\n  stages.forEach(st=>{const r=document.createElement(\"div\");r.className=\"row\";st.forEach(v=>{const c=document.createElement(\"div\");c.className=\"cell\";c.textContent=v;r.appendChild(c);});box.appendChild(r);});\n  document.getElementById(\"pv-dp-btn\").onclick=()=>{\n    let dp=stages[0].map(()=>0);const parents=[];\n    for(let s=1;s<stages.length;s++){const next=[],parent=[];stages[s].forEach((b,j)=>{let best=Infinity,bi=0;stages[s-1].forEach((a,i)=>{const c=dp[i]+Math.abs(a-b);if(c<best){best=c;bi=i;}});next[j]=best;parent[j]=bi;});dp=next;parents.push(parent);}\n    let j=dp.indexOf(Math.min(...dp));const idx=[j];\n    for(let s=stages.length-1;s>=1;s--){j=parents[s-1][j];idx.unshift(j);}\n    [...box.children].forEach((row,s)=>{[...row.children].forEach((c,k)=>c.classList.toggle(\"on\",k===idx[s]));});\n    document.getElementById(\"pv-dp-out\").textContent=\"道: \"+idx.map((k,s)=>stages[s][k]).join(\" → \")+\"（移動の合計 \"+Math.min(...dp)+\" 半音）\";\n  };\n<\/script>",
+    "preview_height": 300,
+    "note": "費用が「直前の選択」だけで決まらない問題（2つ前も効く等）は状態を広げる必要がある。目安や星の判定に使うときは、ソルバーの最安をそのまま要求せず余裕を持たせる（倉庫帖の歩数目安）。",
+    "desc": "選択肢が段ごとにあり、隣り合う段の組み合わせで費用が決まる問題は、全部試すと指数になるが DP なら段数×選択肢²で済む。和音帖の「転回形でなめらかにする」（音の移動を最小化）や、星の目安をソルバーで決める場面で使う。「今の選択肢ごとに、そこへ至る最安の費用と1つ前の選択」を持って進み、最後に逆向きにたどる。"
    }
   ]
  },
