@@ -439,6 +439,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 230,
     "note": "datalist は「候補の提示」であって検証ではない。候補外を禁止したいなら保存時に値の検証を別に書く。候補の見た目と出し方はブラウザ任せで、iframe の中では候補一覧が枠に切れることがある。候補は既存データから作り直すと、使うほど当たる補完になる。",
     "desc": "分類や材料名のように「よく使う値は決まっているが、新しい値も許したい」入力に効く。`<input list>` と `<datalist>` を結ぶだけで、ブラウザ標準の候補表示・絞り込み・キーボード操作が付く。select と違って候補外の自由入力も通るので、台帳系ツールの分類欄や検索欄の型になる。"
+   },
+   {
+    "title": "inert で背景を操作不能にする",
+    "tags": [
+     "inert",
+     "modal",
+     "focus",
+     "a11y"
+    ],
+    "level": "応用",
+    "lang": "html",
+    "code": "<main id=\"app\">…通常の画面…<\/main>\n<div id=\"confirm\" role=\"dialog\" aria-modal=\"true\" hidden>\n  <p>本当に消しますか。<\/p>\n  <button id=\"yes\">消す<\/button>\n  <button id=\"no\">やめる<\/button>\n<\/div>\n<script>\n  function openConfirm() {\n    document.getElementById(\"app\").inert = true;   // 背景を触れなくする\n    const box = document.getElementById(\"confirm\");\n    box.hidden = false;\n    document.getElementById(\"no\").focus();          // 安全な側へ初期フォーカス\n  }\n  function closeConfirm() {\n    document.getElementById(\"confirm\").hidden = true;\n    document.getElementById(\"app\").inert = false;  // 閉じたら必ず戻す\n  }\n<\/script>",
+    "preview": "<style>\n  button{min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid #8a97a8;background:#fff;font-weight:700;cursor:pointer}\n  #pv-bg{border:1.5px solid #b9c6d8;border-radius:12px;padding:12px;margin:0 0 10px;background:#fff}\n  #pv-bg[inert]{opacity:.45}\n  #pv-box{border:2px solid #c73e2e;border-radius:12px;padding:12px;background:#fff8f5}\n  #pv-out{font-weight:700}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<div id=\"pv-bg\">\n  <p>背景の画面です。<\/p>\n  <button id=\"pv-bg-btn\" type=\"button\">背景のボタン<\/button>\n<\/div>\n<button id=\"pv-toggle\" type=\"button\">確認画面を開く（背景に inert）<\/button>\n<div id=\"pv-box\" hidden>\n  <p>確認画面のつもりです。背景はクリックも Tab もできません。<\/p>\n  <button id=\"pv-close\" type=\"button\">閉じる<\/button>\n<\/div>\n<p id=\"pv-out\">背景のボタンはまだ押されていません。<\/p>\n<p class=\"hint\">開いた状態で Tab キーを何度か押すと、背景のボタンへは進めないことが分かります。<\/p>\n<script>\n  const bg=document.getElementById(\"pv-bg\"), box=document.getElementById(\"pv-box\");\n  document.getElementById(\"pv-bg-btn\").onclick=()=>{document.getElementById(\"pv-out\").textContent=\"背景のボタンが押されました。\";};\n  document.getElementById(\"pv-toggle\").onclick=()=>{bg.inert=true;box.hidden=false;document.getElementById(\"pv-close\").focus();};\n  document.getElementById(\"pv-close\").onclick=()=>{box.hidden=true;bg.inert=false;document.getElementById(\"pv-toggle\").focus();};\n<\/script>",
+    "preview_height": 260,
+    "note": "`inert` を付けた要素の中にフォーカスがあると、フォーカスは body へ移る。開くときは先に `inert` を付けてからダイアログ内のボタンへフォーカスし、閉じるときは `inert` を外してから元のボタンへ戻す。ネイティブの `<dialog>` の `showModal()` は背景を自動で inert にするので、二重に書かなくてよい。",
+    "desc": "モーダルや確認画面を開いている間、背後のボタンやリンクがキーボードやクリックで触れてしまうと操作が迷子になる。`inert` 属性を付けた要素とその子孫は、クリック・フォーカス・読み上げの対象から外れる。フォーカストラップを自前で書く前に、背景側へ `inert` を付けるだけで済む場面が多い。"
    }
   ]
  },
@@ -709,6 +725,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 260,
     "note": "対応ブラウザでは Baseline 2023 以降。古い環境向けに JS の blur 判定を足す場合も、色だけでなくエラー文と aria-describedby で理由を伝える。",
     "desc": "`:invalid` は読み込み直後から空の必須欄を赤くしてしまう。`:user-invalid` は利用者が入力して離れた後（または送信を試みた後）にだけ当たるので、開いた瞬間に怒らないフォームになる。工房の実用ツールで入力欄が増えるほど効く。"
+   },
+   {
+    "title": "overscroll-behavior と scroll-padding でスクロールの暴れを止める",
+    "tags": [
+     "overscroll",
+     "scroll-padding",
+     "sticky",
+     "modal"
+    ],
+    "level": "基本",
+    "lang": "css",
+    "code": "html {\n  scroll-padding-top: 76px; /* 固定ヘッダーの高さ＋余白。#id へ飛んでも潜らない */\n}\n.sheet, .list {\n  overflow-y: auto;\n  overscroll-behavior: contain; /* 端で止まり、背景へ勢いを渡さない */\n}\nbody.modal-open {\n  overflow: hidden; /* モーダル中は背景そのものを止める */\n}",
+    "preview": "<style>\n  .pv-head{position:sticky;top:0;background:#26303c;color:#fff;padding:10px 14px;border-radius:10px;font-weight:700}\n  #pv-list{height:150px;overflow-y:auto;overscroll-behavior:contain;border:1.5px solid #b9c6d8;border-radius:12px;padding:8px 14px;background:#fff;margin:10px 0}\n  #pv-list p{margin:8px 0}\n  button{min-height:48px;padding:10px 18px;border-radius:10px;border:0;background:#c73e2e;color:#fff;font-weight:700;cursor:pointer}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<div class=\"pv-head\">固定ヘッダーのつもり<\/div>\n<div id=\"pv-list\" tabindex=\"0\" aria-label=\"スクロールできる一覧\">\n  <p>1行目<\/p><p>2行目<\/p><p>3行目<\/p><p>4行目<\/p><p>5行目<\/p><p>6行目<\/p><p>7行目<\/p><p>8行目（最後）<\/p>\n<\/div>\n<button id=\"pv-end\" type=\"button\">一覧を最後まで送る<\/button>\n<p class=\"hint\">一覧の中でホイールやスワイプを続けても、このプレビュー枠の外側へ勢いが伝わりません。ボタンでも最後まで送れます。<\/p>\n<script>\n  document.getElementById(\"pv-end\").onclick=()=>{\n    const el=document.getElementById(\"pv-list\");\n    el.scrollTo({top:el.scrollHeight,behavior:\"smooth\"});\n  };\n<\/script>",
+    "preview_height": 300,
+    "note": "`overscroll-behavior: none` は引っ張って更新（pull-to-refresh）も止める。止めたいのが連鎖だけなら `contain` を選ぶ。`scroll-padding-top` は `scrollIntoView()` にも効くので、選択中の行を固定バーへ潜らせない用途にも使える。",
+    "desc": "一覧や盤面のような内側スクロール領域を端まで送ると、勢いがページ全体へ伝わって背景が動く（スクロール連鎖）。`overscroll-behavior: contain` で連鎖を止める。あわせて、固定ヘッダーの下へアンカー先が潜る問題は `scroll-padding-top` で解く。どちらも JS なしの1行で済む。"
    }
   ]
  },
@@ -1108,6 +1140,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 300,
     "note": "費用が「直前の選択」だけで決まらない問題（2つ前も効く等）は状態を広げる必要がある。目安や星の判定に使うときは、ソルバーの最安をそのまま要求せず余裕を持たせる（倉庫帖の歩数目安）。",
     "desc": "選択肢が段ごとにあり、隣り合う段の組み合わせで費用が決まる問題は、全部試すと指数になるが DP なら段数×選択肢²で済む。和音帖の「転回形でなめらかにする」（音の移動を最小化）や、星の目安をソルバーで決める場面で使う。「今の選択肢ごとに、そこへ至る最安の費用と1つ前の選択」を持って進み、最後に逆向きにたどる。"
+   },
+   {
+    "title": "半減期で減る量は 0.5^(t/T) で計算する",
+    "tags": [
+     "half-life",
+     "decay",
+     "simulation",
+     "math"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "// halfLife: 半分になるまでの時間（単位は t と揃える）\nconst remaining = (t, halfLife) => 0.5 ** (t / halfLife);\n\nconst notes = [\n  { name: \"トップ\", halfLife: 0.5, strength: 1.0 }, // 30分で半分\n  { name: \"ミドル\", halfLife: 2,   strength: 0.9 },\n  { name: \"ベース\", halfLife: 8,   strength: 0.8 },\n];\n// 8時間後: トップはほぼ消え、ベースが半分残る\nconst at8h = notes.map(n => n.strength * remaining(8, n.halfLife));",
+    "preview": "<style>\n  .pv-row{display:grid;grid-template-columns:64px 1fr 52px;gap:10px;align-items:center;margin:0 0 10px}\n  .pv-bar{height:22px;border-radius:6px;background:#e8e2d4;overflow:hidden}\n  .pv-fill{height:100%;background:#7a5c2e;transition:width .2s ease-out}\n  input[type=range]{width:100%;min-height:48px}\n  #pv-time{font-weight:700;font-variant-numeric:tabular-nums}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<p id=\"pv-time\">つけたて（0時間後）<\/p>\n<div id=\"pv-rows\"><\/div>\n<label for=\"pv-slider\">時間を進める<\/label>\n<input id=\"pv-slider\" type=\"range\" min=\"0\" max=\"12\" step=\"0.5\" value=\"0\">\n<p class=\"hint\">半減期はトップ0.5時間・ミドル2時間・ベース8時間。線形に減らすと全員が同時に消えてしまいますが、指数なら主役が順に交代します。<\/p>\n<script>\n  const notes=[[\"トップ\",0.5,1],[\"ミドル\",2,0.9],[\"ベース\",8,0.8]];\n  const rows=document.getElementById(\"pv-rows\");\n  const fills=notes.map(([name])=>{\n    const r=document.createElement(\"div\");r.className=\"pv-row\";\n    r.innerHTML=\"<span><\/span><div class=\\\"pv-bar\\\"><div class=\\\"pv-fill\\\"><\/div><\/div><span class=\\\"pv-pct\\\"><\/span>\";\n    r.children[0].textContent=name;rows.appendChild(r);\n    return [r.querySelector(\".pv-fill\"),r.querySelector(\".pv-pct\")];\n  });\n  const slider=document.getElementById(\"pv-slider\");\n  function draw(){\n    const t=Number(slider.value);\n    document.getElementById(\"pv-time\").textContent=t===0?\"つけたて（0時間後）\":t+\"時間後\";\n    notes.forEach(([,half,strength],i)=>{\n      const v=strength*(0.5**(t/half));\n      fills[i][0].style.width=Math.round(v*100)+\"%\";\n      fills[i][1].textContent=Math.round(v*100)+\"%\";\n    });\n  }\n  slider.addEventListener(\"input\",draw);draw();\n<\/script>",
+    "preview_height": 320,
+    "note": "半減期が0や負だと計算が壊れるので、データ側で正の数だけを通す。アニメーションの減衰（慣性スクロール等）に使うときは、フレームごとの掛け算ではなく経過時間から毎回計算すると、フレームレートが変わっても同じ減り方になる。",
+    "desc": "香りの揮発、薬の血中濃度、音の減衰、熱い飲み物の冷め方のように「残りの割合が一定時間ごとに半分になる」現象は、線形に引くのではなく指数で減らす。半減期 T の成分が時間 t 後に残る割合は `0.5 ** (t / T)`。香り帖ではトップ・ミドル・ベースで半減期を変え、時間スライダーを動かすと香りの主役が入れ替わるようにした。"
    }
   ]
  },
