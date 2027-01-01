@@ -1252,6 +1252,54 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 300,
     "note": "再帰は行の長さが数十マスまでなら十分だが、毎キー入力で全行列を回す場合はメモ化（riとposをキーにする）を足す。正解そのものは明かさず「矛盾している行」だけ示すと、学びを残したまま詰みを防げる。",
     "desc": "絵解き（ノノグラム）で「塗りすぎて詰んだ行」を静かに放置すると、どこが悪いか分からない。行の数字（連続する塗りの長さ）と現在の塗り・×から、その塗りを全て含む置き方が残っているかをDPで判定すると、矛盾する行・列だけに印を付けられる。状態は「何番目の塊まで置いたか」と位置で、置ける／置けないの真偽だけ持てばよい。絵解き帖では全12題の正解が全行列で可能と検証し、塗りすぎた行の数字に赤い波線を引いている。"
+   },
+   {
+    "title": "手がかりは段階式にする（1段目は方向だけ、答えは星上限つき）",
+    "tags": [
+     "hint",
+     "game-design",
+     "stars",
+     "ux"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "// hints: [方向だけの文, 答えそのものの文]、stage は注文ごとに保存する\nfunction showHint(order) {\n  order.hintStage = Math.min(2, order.hintStage + 1);\n  save(); // 再読み込みで段が消えないように即保存\n  return order.hints[order.hintStage - 1];\n}\nfunction starCap(order) {\n  return order.hintStage >= 2 ? 2 : 3; // 1段目では上限を付けない\n}\n// 採点は Math.min(earned, starCap(order))。配置リセット時は hintStage = 0 も一緒に戻す。",
+    "preview": "<style>\n  #pv-order{font-size:19px;font-weight:800;color:#26303c;margin:4px 0 10px}\n  .pv-btn{min-height:48px;padding:10px 16px;border-radius:10px;border:1.5px solid #b9c6d8;background:#fff;color:#26303c;font-weight:700;cursor:pointer;margin:0 8px 8px 0}\n  .hint{font-size:14px;color:#4a5a70;line-height:1.6}\n  #pv-stars{font-weight:800;color:#8a5a00}\n<\/style>\n<p id=\"pv-order\">注文: 周期を2.00秒に合わせる（いまの長さ 80cm）<\/p>\n<button class=\"pv-btn\" id=\"pv-hint\" type=\"button\">手がかり<\/button>\n<button class=\"pv-btn\" id=\"pv-reset\" type=\"button\">最初に戻す<\/button>\n<p class=\"hint\" id=\"pv-msg\" aria-live=\"polite\">手がかりは2段階あります。<\/p>\n<p id=\"pv-stars\">星の上限: ★★★<\/p>\n<script>\n  let stage=0;\n  const msg=document.getElementById(\"pv-msg\"),stars=document.getElementById(\"pv-stars\");\n  const texts=[\"1段目: もう少し長く。数cmの単位で動かしてみてください（星の上限なし）。\",\"2段目: 長さは99cmです（星は2つまで）。\"];\n  document.getElementById(\"pv-hint\").addEventListener(\"click\",()=>{\n    if(stage>=2){msg.textContent=texts[1];return;}\n    stage+=1;msg.textContent=texts[stage-1];\n    stars.textContent=\"星の上限: \"+(stage>=2?\"★★☆\":\"★★★\");\n  });\n  document.getElementById(\"pv-reset\").addEventListener(\"click\",()=>{\n    stage=0;msg.textContent=\"配置と手がかりの段を一緒にリセットしました。\";\n    stars.textContent=\"星の上限: ★★★\";\n  });\n<\/script>",
+    "preview_height": 300,
+    "note": "1段目が答えを漏らしていないかは、文面に正確な数値が含まれていないことをテストで確かめる。段を保存しないと「答えを見て再読み込み」が最適解になる。",
+    "desc": "手がかりが1回で答えそのものを出すと、考える前に押すのが最適解になる。工房の注文型作品では2段階にしている: 1段目は「短くする・数cm」のような方向と幅だけ（星の上限なし）、2段目で必要な長さそのもの（星は2つまで）。段は注文ごとに保存し、再読み込みで段を消して星上限を回避できないようにする。配置を最初に戻すときは段も一緒にリセットする（振り子帖・磁石帖・石取り帖で使った型）。"
+   },
+   {
+    "title": "月を足す日付計算は月末に丸める（Date の繰り上がりに任せない）",
+    "tags": [
+     "date",
+     "addmonths",
+     "warranty",
+     "expiry"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "function addMonthsClamped(iso, months) {\n  const [y, m, d] = iso.split(\"-\").map(Number);\n  const first = new Date(Date.UTC(y, m - 1 + months, 1));\n  const lastDay = new Date(Date.UTC(\n    first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();\n  return new Date(Date.UTC(\n    first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, lastDay)));\n}\nfunction warrantyEnd(purchaseIso, months) {\n  const e = addMonthsClamped(purchaseIso, months);\n  e.setUTCDate(e.getUTCDate() - 1); // 期間後の前日が満了日\n  return e.toISOString().slice(0, 10);\n}\n// warrantyEnd(\"2027-01-31\", 1) === \"2027-02-27\"（3月に繰り上がらない）",
+    "preview": "<style>\n  .pv-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:6px 0 12px}\n  .pv-row label{display:grid;gap:4px;font-size:13px;font-weight:700;color:#4a5a70}\n  .pv-row input,.pv-row select{min-height:48px;font-size:16px;padding:8px 10px;border:1.5px solid #b9c6d8;border-radius:10px;background:#fff;color:#26303c}\n  #pv-out{font-size:19px;font-weight:800;color:#26303c}\n  .hint{font-size:13px;color:#4a5a70;line-height:1.6}\n<\/style>\n<div class=\"pv-row\">\n  <label>購入日<input type=\"date\" id=\"pv-date\" value=\"2027-01-31\"><\/label>\n  <label>保証期間<select id=\"pv-months\">\n    <option value=\"1\">1か月<\/option><option value=\"6\">6か月<\/option>\n    <option value=\"12\" selected>12か月<\/option><option value=\"60\">60か月<\/option>\n  <\/select><\/label>\n<\/div>\n<p id=\"pv-out\" aria-live=\"polite\"><\/p>\n<p class=\"hint\">購入日を1月31日にして1か月にすると、3月へ繰り上がらず2月末で丸まります。満了日は期間後の前日です。<\/p>\n<script>\n  function addMonthsClamped(iso,months){\n    const parts=iso.split(\"-\").map(Number);\n    const first=new Date(Date.UTC(parts[0],parts[1]-1+months,1));\n    const lastDay=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();\n    return new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),Math.min(parts[2],lastDay)));\n  }\n  function draw(){\n    const iso=document.getElementById(\"pv-date\").value;\n    const months=Number(document.getElementById(\"pv-months\").value);\n    const out=document.getElementById(\"pv-out\");\n    if(!iso){out.textContent=\"購入日を選んでください。\";return;}\n    const e=addMonthsClamped(iso,months);\n    e.setUTCDate(e.getUTCDate()-1);\n    out.textContent=\"満了日: \"+e.toISOString().slice(0,10);\n  }\n  document.getElementById(\"pv-date\").addEventListener(\"change\",draw);\n  document.getElementById(\"pv-months\").addEventListener(\"change\",draw);\n  draw();\n<\/script>",
+    "preview_height": 320,
+    "note": "「期間後の前日」か「期間後の当日」かは題材の慣習で決め、画面に明記する。うるう年の2月29日＋12か月は2月28日に丸まることもテストに入れる。",
+    "desc": "「1月31日の1か月後」を `setMonth(+1)` で計算すると、2月31日が存在しないため3月3日に繰り上がる。保証満了や定期支払いのような月単位の期限では、対象月の末日を求めて日を `Math.min(元の日, 末日)` に丸めるのが期待に合う。保証帖では満了日を「購入日から保証期間後の前日」とし、月末丸めと組み合わせている。日付だけの計算はUTCでそろえると夏時間の影響を受けない。"
+   },
+   {
+    "title": "並びは日付シードで日替わりにする（同じ日は同じ並び）",
+    "tags": [
+     "seed",
+     "shuffle",
+     "daily",
+     "fisher-yates"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "function seededShuffle(items, seedText) {\n  let h = 2166136261; // FNV-1a ハッシュ\n  for (const ch of seedText) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }\n  let a = h >>> 0;\n  const rand = () => { // mulberry32\n    a = (a + 0x6D2B79F5) >>> 0;\n    let t = Math.imul(a ^ (a >>> 15), 1 | a);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n  const arr = items.slice(); // 元の配列は壊さない\n  for (let i = arr.length - 1; i > 0; i--) {\n    const j = Math.floor(rand() * (i + 1));\n    [arr[i], arr[j]] = [arr[j], arr[i]];\n  }\n  return arr;\n}\n// seededShuffle(parts, dateKey() + \":\" + orderId)",
+    "preview": "<style>\n  #pv-shelf{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}\n  .pv-part{min-width:48px;min-height:48px;display:grid;place-items:center;border:1.5px solid #8a7a5c;border-radius:10px;background:#fff;font-size:22px;font-weight:800;color:#26303c;padding:6px 10px}\n  .pv-btn{min-height:48px;padding:10px 16px;border-radius:10px;border:1.5px solid #b9c6d8;background:#fff;color:#26303c;font-weight:700;cursor:pointer;margin-right:8px}\n  .hint{font-size:13px;color:#4a5a70;line-height:1.6}\n  #pv-day{font-weight:800;color:#26303c}\n<\/style>\n<p id=\"pv-day\"><\/p>\n<div id=\"pv-shelf\"><\/div>\n<button class=\"pv-btn\" id=\"pv-next\" type=\"button\">翌日の並びを見る<\/button>\n<button class=\"pv-btn\" id=\"pv-again\" type=\"button\">同じ日で引き直す<\/button>\n<p class=\"hint\" id=\"pv-msg\" aria-live=\"polite\">同じ日で引き直しても並びは変わりません。<\/p>\n<script>\n  const parts=[\"亻\",\"木\",\"日\",\"月\",\"女\",\"子\"];\n  let offset=0;\n  function seededShuffle(items,seedText){\n    let h=2166136261;\n    for(const ch of seedText){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}\n    let a=h>>>0;\n    const rand=()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};\n    const arr=items.slice();\n    for(let i=arr.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));const tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;}\n    return arr;\n  }\n  function draw(){\n    const d=new Date();d.setDate(d.getDate()+offset);\n    const key=d.getFullYear()+\"-\"+String(d.getMonth()+1).padStart(2,\"0\")+\"-\"+String(d.getDate()).padStart(2,\"0\");\n    document.getElementById(\"pv-day\").textContent=key+\" の部品棚\";\n    const shelf=document.getElementById(\"pv-shelf\");shelf.innerHTML=\"\";\n    seededShuffle(parts,key+\":order-1\").forEach(p=>{\n      const s=document.createElement(\"span\");s.className=\"pv-part\";s.textContent=p;shelf.appendChild(s);\n    });\n  }\n  document.getElementById(\"pv-next\").addEventListener(\"click\",()=>{offset+=1;draw();document.getElementById(\"pv-msg\").textContent=\"日付が変わると並びも変わります。\";});\n  document.getElementById(\"pv-again\").addEventListener(\"click\",()=>{draw();document.getElementById(\"pv-msg\").textContent=\"同じ日なので、引き直しても同じ並びです。\";});\n  draw();\n<\/script>",
+    "preview_height": 300,
+    "note": "シードに注文IDを含めないと全注文が同じ並び方になる。並びが翌日も偶然同じになることはあるので、「必ず変わる」ことを前提にした文面は書かない。",
+    "desc": "選択肢や部品棚の並びが固定だと、答えの位置を暗記できてしまう。かといって `Math.random()` で毎回変えると、再読み込みで引き直せてしまう。日付文字列と注文IDからシードを作り、決定的な擬似乱数で Fisher-Yates シャッフルすると、同じ日・同じ注文では常に同じ並び、翌日は変わる。部首帖の部品棚はこの形で、検証では全注文で翌日の並びが変わることを確かめた。"
    }
   ]
  },
