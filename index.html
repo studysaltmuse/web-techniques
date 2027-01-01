@@ -1204,6 +1204,54 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 300,
     "note": "データ側の色や型は自分の表からだけ引く（利用者入力をそのまま fill に流し込むと属性を抜け出せる）。role=\"img\" と aria-label で図案の意味を読み上げにも渡す。",
     "desc": "信号旗26枚（信号旗帖）のような図案の一覧は、1枚ずつSVGを手書きせず「地色・模様の型・模様色」のデータ表から生成する。型は横縞・縦縞・十字・斜め・円など数種類に絞り、型ごとの描画関数が rect / path を組み立てる。図案の追加はデータ1行で済み、クイズの選択肢や一覧表示にも同じ生成関数を使い回せる。"
+   },
+   {
+    "title": "削除確認は2回押し式にする（window.confirmに頼らない）",
+    "tags": [
+     "confirm",
+     "delete",
+     "ux",
+     "localstorage"
+    ],
+    "level": "基本",
+    "lang": "js",
+    "code": "let armed = false, timer = 0;\ndeleteBtn.addEventListener(\"click\", () => {\n  if (!armed) {\n    armed = true;\n    deleteBtn.textContent = \"本当に消しますか？ もう一度押すと消えます\";\n    deleteBtn.classList.add(\"danger-armed\");\n    clearTimeout(timer);\n    timer = setTimeout(disarm, 4000); // 放置したら元に戻す\n    return;\n  }\n  disarm();\n  eraseAll(); // 2回目だけ実行\n});\nfunction disarm() {\n  armed = false;\n  deleteBtn.textContent = \"記録を消す\";\n  deleteBtn.classList.remove(\"danger-armed\");\n}",
+    "preview": "<style>\n  #pv-count{font-size:26px;font-weight:800;color:#26303c;margin:4px 0 12px}\n  .pv-btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid #8a4a3a;background:#fff;color:#8a2f1d;font-weight:700;cursor:pointer;margin-right:8px}\n  .pv-btn.armed{background:#8a2f1d;color:#fff}\n  .pv-btn.plain{border-color:#b9c6d8;color:#26303c}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<p id=\"pv-count\">星 12個<\/p>\n<button class=\"pv-btn\" id=\"pv-del\" type=\"button\">記録を消す<\/button>\n<button class=\"pv-btn plain\" id=\"pv-add\" type=\"button\">星を足す<\/button>\n<p class=\"hint\" id=\"pv-msg\" aria-live=\"polite\">1回目では消えません。4秒放置すると元に戻ります。<\/p>\n<script>\n  let stars=12,armed=false,timer=0;\n  const del=document.getElementById(\"pv-del\"),count=document.getElementById(\"pv-count\"),msg=document.getElementById(\"pv-msg\");\n  function draw(){count.textContent=\"星 \"+stars+\"個\";}\n  function disarm(){armed=false;del.textContent=\"記録を消す\";del.classList.remove(\"armed\");}\n  del.addEventListener(\"click\",()=>{\n    if(!armed){armed=true;del.textContent=\"本当に消しますか？ もう一度押すと消えます\";del.classList.add(\"armed\");msg.textContent=\"確認中です。もう一度押すと消えます。\";clearTimeout(timer);timer=setTimeout(()=>{disarm();msg.textContent=\"時間切れで元に戻りました。\";},4000);return;}\n    clearTimeout(timer);disarm();stars=0;draw();msg.textContent=\"消しました。\";\n  });\n  document.getElementById(\"pv-add\").addEventListener(\"click\",()=>{stars+=1;draw();});\n  draw();\n<\/script>",
+    "preview_height": 240,
+    "note": "対象が複数ある一覧では、確認中なのはどの行かをIDで持ち、別の行を押したら確認を移す。文面だけ変えて色を変えないと気づかれにくいので、文面と見た目の両方を変える。",
+    "desc": "記録消去のような取り消せない操作は、1回目でボタンの文面を「本当に消しますか？ もう一度押すと消えます」に変え、2回目で実行する。`window.confirm` は自動ブラウザや埋め込み環境で自動キャンセルされ、検証後にデータを戻せなくなることがある。画面内の確認なら、文面・色・aria-liveで状態をそのまま伝えられ、数秒で元に戻せば誤操作も防げる。工房の作品では記録消去・棚から下ろす・植え替え確認にこの形を使っている。"
+   },
+   {
+    "title": "保存に失敗したら画面の状態も巻き戻す",
+    "tags": [
+     "localstorage",
+     "rollback",
+     "error-handling",
+     "state"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "function commit(next, successMessage) {\n  const before = state;\n  state = next;\n  try {\n    localStorage.setItem(KEY, JSON.stringify(state));\n  } catch (e) {\n    state = before;              // 画面も操作前に戻す\n    render();\n    toast(\"保存できませんでした。ブラウザの空き容量を確認してください\");\n    return false;\n  }\n  render();\n  toast(successMessage);         // 成功表示は保存後だけ\n  return true;\n}",
+    "preview": "<style>\n  #pv-shelf{font-size:20px;font-weight:700;color:#26303c;margin:4px 0 12px}\n  .pv-btn{min-height:48px;padding:10px 16px;border-radius:10px;border:1.5px solid #b9c6d8;background:#fff;color:#26303c;font-weight:700;cursor:pointer;margin:0 8px 8px 0}\n  .hint{font-size:13px;color:#4a5a70}\n  label{display:flex;align-items:center;gap:8px;min-height:48px}\n<\/style>\n<p id=\"pv-shelf\">棚: 0点<\/p>\n<button class=\"pv-btn\" id=\"pv-put\" type=\"button\">棚に納める<\/button>\n<label><input type=\"checkbox\" id=\"pv-fail\"> 保存を失敗させる<\/label>\n<p class=\"hint\" id=\"pv-msg\" aria-live=\"polite\">失敗にチェックして納めると、点数は増えずに戻ります。<\/p>\n<script>\n  let shelf=0;\n  const shelfEl=document.getElementById(\"pv-shelf\"),msg=document.getElementById(\"pv-msg\");\n  function render(){shelfEl.textContent=\"棚: \"+shelf+\"点\";}\n  document.getElementById(\"pv-put\").addEventListener(\"click\",()=>{\n    const before=shelf;\n    shelf+=1;\n    try{\n      if(document.getElementById(\"pv-fail\").checked) throw new Error(\"quota\");\n      render();msg.textContent=\"納めました（保存成功）。\";\n    }catch(e){\n      shelf=before;render();msg.textContent=\"保存できませんでした。納める前に戻しました。\";\n    }\n  });\n  render();\n<\/script>",
+    "preview_height": 280,
+    "note": "巻き戻すのは主記録だけでなく、累計・連続日数・履歴のような副次カウンタも含めた全体。状態を1つのオブジェクトにまとめ、操作前に丸ごと控えると漏れにくい。",
+    "desc": "localStorageへの保存は容量超過やプライベートモードで失敗する。画面だけ先に更新して保存失敗を黙って捨てると、再読み込みで記録が消えたように見える。操作前の状態を控え、保存が成功したときだけ成功表示を出し、失敗したら状態を操作前に戻して理由を知らせる。発酵帖や家紋アトリエの棚では、保存失敗時に棚と工程を巻き戻す形にした。"
+   },
+   {
+    "title": "「置ける余地が残っているか」は配置可能性DPで判定する",
+    "tags": [
+     "dp",
+     "puzzle",
+     "validation",
+     "solver"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "// runs: [2,1] のような塊の長さ、cells: \"fill\" | \"cross\" | \"empty\" の配列\nfunction linePossible(runs, cells) {\n  const n = cells.length;\n  // dp[i] = 位置iから先を、残りの塊で埋められるか（塊ごとに進める）\n  function can(ri, pos) {\n    if (ri === runs.length) return cells.slice(pos).every(c => c !== \"fill\");\n    const len = runs[ri];\n    for (let start = pos; start + len <= n; start++) {\n      if (cells[start - 1] === \"fill\") break; // 直前に塗りがあると塊が延びる\n      const fits = cells.slice(start, start + len).every(c => c !== \"cross\");\n      const gapOk = start + len >= n || cells[start + len] !== \"fill\";\n      if (fits && gapOk && can(ri + 1, start + len + 1)) return true;\n      if (cells[start] === \"fill\") break; // この塗りは必ず含めなければならない\n    }\n    return false;\n  }\n  return can(0, 0);\n}",
+    "preview": "<style>\n  #pv-line{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0 12px}\n  .pv-cell{min-height:48px;border:1.5px solid #8a7a5c;border-radius:8px;background:#fff;font-weight:800;cursor:pointer;color:#26303c}\n  .pv-cell.fill{background:#26303c;color:#fff}\n  .pv-cell.cross{background:#f3e9e4;color:#8a2f1d}\n  #pv-runs{font-size:20px;font-weight:800;color:#26303c}\n  #pv-runs.bad{color:#b3261e;text-decoration:underline wavy #b3261e 2px}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<p>数字 <span id=\"pv-runs\">2 ・ 1<\/span><\/p>\n<div id=\"pv-line\"><\/div>\n<p class=\"hint\" id=\"pv-msg\" aria-live=\"polite\">マスを押すと 空→塗り→× と変わります。置き方がなくなると数字に赤い波線が付きます。<\/p>\n<script>\n  const runs=[2,1],cells=Array(8).fill(\"empty\"),line=document.getElementById(\"pv-line\");\n  const runsEl=document.getElementById(\"pv-runs\"),msg=document.getElementById(\"pv-msg\");\n  function can(ri,pos){\n    if(ri===runs.length)return cells.slice(pos).every(c=>c!==\"fill\");\n    const len=runs[ri];\n    for(let start=pos;start+len<=8;start++){\n      if(start>0&&cells[start-1]===\"fill\")break;\n      const fits=cells.slice(start,start+len).every(c=>c!==\"cross\");\n      const gapOk=start+len>=8||cells[start+len]!==\"fill\";\n      if(fits&&gapOk&&can(ri+1,start+len+1))return true;\n      if(cells[start]===\"fill\")break;\n    }\n    return false;\n  }\n  function draw(){\n    line.innerHTML=\"\";\n    cells.forEach((c,i)=>{\n      const b=document.createElement(\"button\");b.type=\"button\";b.className=\"pv-cell \"+c;\n      b.textContent=c===\"fill\"?\"■\":c===\"cross\"?\"×\":\"\";\n      b.setAttribute(\"aria-label\",(i+1)+\"マス目 \"+(c===\"fill\"?\"塗り\":c===\"cross\"?\"×\":\"空\"));\n      b.addEventListener(\"click\",()=>{cells[i]=c===\"empty\"?\"fill\":c===\"fill\"?\"cross\":\"empty\";draw();});\n      line.appendChild(b);\n    });\n    const ok=can(0,0);\n    runsEl.classList.toggle(\"bad\",!ok);\n    msg.textContent=ok?\"まだ置ける余地があります。\":\"この塗り方では数字に合いません。どこか戻してください。\";\n  }\n  draw();\n<\/script>",
+    "preview_height": 300,
+    "note": "再帰は行の長さが数十マスまでなら十分だが、毎キー入力で全行列を回す場合はメモ化（riとposをキーにする）を足す。正解そのものは明かさず「矛盾している行」だけ示すと、学びを残したまま詰みを防げる。",
+    "desc": "絵解き（ノノグラム）で「塗りすぎて詰んだ行」を静かに放置すると、どこが悪いか分からない。行の数字（連続する塗りの長さ）と現在の塗り・×から、その塗りを全て含む置き方が残っているかをDPで判定すると、矛盾する行・列だけに印を付けられる。状態は「何番目の塊まで置いたか」と位置で、置ける／置けないの真偽だけ持てばよい。絵解き帖では全12題の正解が全行列で可能と検証し、塗りすぎた行の数字に赤い波線を引いている。"
    }
   ]
  },
