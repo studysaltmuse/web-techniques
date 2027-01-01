@@ -741,6 +741,22 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 300,
     "note": "`overscroll-behavior: none` は引っ張って更新（pull-to-refresh）も止める。止めたいのが連鎖だけなら `contain` を選ぶ。`scroll-padding-top` は `scrollIntoView()` にも効くので、選択中の行を固定バーへ潜らせない用途にも使える。",
     "desc": "一覧や盤面のような内側スクロール領域を端まで送ると、勢いがページ全体へ伝わって背景が動く（スクロール連鎖）。`overscroll-behavior: contain` で連鎖を止める。あわせて、固定ヘッダーの下へアンカー先が潜る問題は `scroll-padding-top` で解く。どちらも JS なしの1行で済む。"
+   },
+   {
+    "title": "conic-gradient で進捗リングを描く（@property で滑らかに）",
+    "tags": [
+     "conic-gradient",
+     "progress",
+     "property",
+     "ring"
+    ],
+    "level": "応用",
+    "lang": "css",
+    "code": "@property --p {\n  syntax: \"<number>\";\n  inherits: false;\n  initial-value: 0;\n}\n.ring {\n  --p: 0;\n  width: 120px; aspect-ratio: 1; border-radius: 50%;\n  background:\n    radial-gradient(closest-side, #fff 78%, transparent 79%),\n    conic-gradient(#c73e2e calc(var(--p) * 1%), #e6e2d8 0);\n  display: grid; place-items: center;\n  transition: --p .5s ease-out;\n}",
+    "preview": "<style>\n  @property --pv-p{syntax:\"<number>\";inherits:false;initial-value:0}\n  #pv-ring{--pv-p:0;width:130px;aspect-ratio:1;border-radius:50%;margin:6px auto;background:radial-gradient(closest-side,#fffdf4 78%,transparent 79%),conic-gradient(#c73e2e calc(var(--pv-p)*1%),#e6e2d8 0);display:grid;place-items:center;transition:--pv-p .5s ease-out}\n  #pv-ring b{font-size:26px;color:#26303c;font-variant-numeric:tabular-nums}\n  .pv-row{display:flex;gap:10px;justify-content:center}\n  .pv-row button{min-height:48px;padding:10px 20px;border-radius:10px;border:0;background:#26303c;color:#fff;font-weight:700;cursor:pointer}\n  .hint{font-size:13px;color:#4a5a70;text-align:center}\n<\/style>\n<div id=\"pv-ring\"><b id=\"pv-num\">0%<\/b><\/div>\n<div class=\"pv-row\">\n  <button id=\"pv-dec\" type=\"button\">−10%<\/button>\n  <button id=\"pv-inc\" type=\"button\">＋10%<\/button>\n<\/div>\n<p class=\"hint\">ボタンで進捗が変わります。@property 対応ブラウザではリングが滑らかに伸びます。<\/p>\n<script>\n  let v=0;const ring=document.getElementById(\"pv-ring\"),num=document.getElementById(\"pv-num\");\n  function set(n){v=Math.max(0,Math.min(100,n));ring.style.setProperty(\"--pv-p\",v);num.textContent=v+\"%\";}\n  document.getElementById(\"pv-inc\").onclick=()=>set(v+10);\n  document.getElementById(\"pv-dec\").onclick=()=>set(v-10);\n  set(30);\n<\/script>",
+    "preview_height": 280,
+    "note": "数字の読み上げはリングとは別にテキストで出す（色と形だけに頼らない）。`@property` の登録名と使う変数名を揃えること。initial-value がないと登録が無効になる。",
+    "desc": "「12件中7件」のような達成率は、SVGを組まなくても conic-gradient 1枚で円形ゲージになる。角度をカスタムプロパティ `--p`（0〜100）で持ち、中央は radial-gradient のマスクか内側の円で抜く。`@property` で `--p` を数値として登録すると、値の変化が transition で滑らかに補間される（未対応ブラウザでは即時反映に落ちるだけで壊れない）。"
    }
   ]
  },
@@ -1156,6 +1172,38 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 320,
     "note": "半減期が0や負だと計算が壊れるので、データ側で正の数だけを通す。アニメーションの減衰（慣性スクロール等）に使うときは、フレームごとの掛け算ではなく経過時間から毎回計算すると、フレームレートが変わっても同じ減り方になる。",
     "desc": "香りの揮発、薬の血中濃度、音の減衰、熱い飲み物の冷め方のように「残りの割合が一定時間ごとに半分になる」現象は、線形に引くのではなく指数で減らす。半減期 T の成分が時間 t 後に残る割合は `0.5 ** (t / T)`。香り帖ではトップ・ミドル・ベースで半減期を変え、時間スライダーを動かすと香りの主役が入れ替わるようにした。"
+   },
+   {
+    "title": "対数スケールスライダーで桁の違う範囲を1本に収める",
+    "tags": [
+     "slider",
+     "logarithm",
+     "scale",
+     "input-range"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "const MIN = 1, MAX = 11000;              // 対数は0を扱えないので下限は正の数\nconst posToValue = (t) => MIN * Math.pow(MAX / MIN, t);          // t:0..1 → 値\nconst valueToPos = (v) => Math.log(v / MIN) / Math.log(MAX / MIN); // 値 → t\n\nslider.addEventListener(\"input\", () => {\n  const depth = Math.round(posToValue(slider.value / 1000));\n  label.textContent = depth.toLocaleString() + \" m\";\n});\n// 目盛り 10 / 100 / 1,000 / 10,000 m の位置\nfor (const tick of [10, 100, 1000, 10000]) {\n  mark.style.left = (valueToPos(tick) * 100) + \"%\";\n}",
+    "preview": "<style>\n  #pv-depth{font-size:30px;font-weight:800;color:#123a5c;font-variant-numeric:tabular-nums;margin:4px 0}\n  #pv-zone{color:#4a5a70;margin:0 0 14px;min-height:22px}\n  #pv-slider{width:100%;height:48px;accent-color:#1d6fb8}\n  .pv-ticks{position:relative;height:20px;font-size:12px;color:#4a5a70}\n  .pv-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<p id=\"pv-depth\">1 m<\/p>\n<p id=\"pv-zone\">表層（光が届く）<\/p>\n<input id=\"pv-slider\" type=\"range\" min=\"0\" max=\"1000\" value=\"0\" aria-label=\"深度\">\n<div class=\"pv-ticks\" id=\"pv-ticks\"><\/div>\n<p class=\"hint\">右へ動かすほど深く潜ります。浅い側でも細かく止められるのが対数スケールです。<\/p>\n<script>\n  const MIN=1,MAX=11000,slider=document.getElementById(\"pv-slider\");\n  const depthEl=document.getElementById(\"pv-depth\"),zoneEl=document.getElementById(\"pv-zone\");\n  const posToValue=t=>MIN*Math.pow(MAX/MIN,t);\n  const valueToPos=v=>Math.log(v/MIN)/Math.log(MAX/MIN);\n  const zones=[[200,\"表層（光が届く）\"],[1000,\"薄明層（光が弱まる）\"],[4000,\"漸深層（真っ暗）\"],[6000,\"深海層\"],[Infinity,\"超深海層（海溝）\"]];\n  function render(){\n    const d=Math.round(posToValue(slider.value/1000));\n    depthEl.textContent=d.toLocaleString()+\" m\";\n    zoneEl.textContent=zones.find(z=>d<z[0])[1];\n  }\n  slider.addEventListener(\"input\",render);\n  const ticks=document.getElementById(\"pv-ticks\");\n  for(const t of [10,100,1000,10000]){\n    const s=document.createElement(\"span\");\n    s.style.left=(valueToPos(t)*100)+\"%\";\n    s.textContent=t.toLocaleString()+\"m\";\n    ticks.appendChild(s);\n  }\n  render();\n<\/script>",
+    "preview_height": 280,
+    "note": "下限0は対数で扱えないので、0を含めたい場合は下限を1など正の数にして「0は別ボタン」にするか、値+1で変換する。表示は丸め、内部値は丸めないと、往復で値がずれる。",
+    "desc": "0〜11,000mの深度（深海帖）や 20Hz〜20kHz の周波数のように、桁が何段も違う範囲を線形スライダーにすると、浅い側・低い側が数ピクセルに潰れる。スライダーの位置 t（0〜1）を指数で値に変換すると、「同じ距離動かすと値が同じ倍率で変わる」感覚になり全域で細かく調整できる。目盛り位置は逆変換（対数）で置く。"
+   },
+   {
+    "title": "SVG図案はデータから生成する（旗・紋・記号）",
+    "tags": [
+     "svg",
+     "data-driven",
+     "pattern",
+     "generate"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "const FLAGS = [\n  { code: \"A\", base: \"#fff\", kind: \"swallowtail\", ink: \"#1d4f9c\" },\n  { code: \"B\", base: \"#c73e2e\", kind: \"swallowtail\", ink: \"#c73e2e\" },\n  { code: \"C\", base: \"#fff\", kind: \"stripes-h\", ink: [\"#1d4f9c\", \"#c73e2e\", \"#1d4f9c\"] },\n  { code: \"H\", base: \"#fff\", kind: \"halves-v\", ink: \"#c73e2e\" },\n  { code: \"V\", base: \"#fff\", kind: \"saltire\", ink: \"#c73e2e\" },  // 斜め十字\n];\n\nfunction flagSvg(f) {\n  const parts = [`<rect width=\"60\" height=\"40\" fill=\"${f.base}\"/>`];\n  if (f.kind === \"halves-v\") parts.push(`<rect x=\"30\" width=\"30\" height=\"40\" fill=\"${f.ink}\"/>`);\n  if (f.kind === \"saltire\") parts.push(\n    `<path d=\"M0 0 L60 40 M60 0 L0 40\" stroke=\"${f.ink}\" stroke-width=\"7\"/>`);\n  if (f.kind === \"stripes-h\") f.ink.forEach((c, i) =>\n    parts.push(`<rect y=\"${8 + i * 8}\" width=\"60\" height=\"8\" fill=\"${c}\"/>`));\n  return `<svg viewBox=\"0 0 60 40\" role=\"img\" aria-label=\"信号旗 ${f.code}\">${parts.join(\"\")}<\/svg>`;\n}",
+    "preview": "<style>\n  #pv-flags{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 12px}\n  .pv-flag{border:1.5px solid #b9c6d8;border-radius:8px;padding:8px;background:#fff;text-align:center}\n  .pv-flag svg{width:100%;height:auto;display:block;border:1px solid #d8dee8}\n  .pv-flag b{display:block;margin-top:6px;color:#26303c}\n  .hint{font-size:13px;color:#4a5a70}\n<\/style>\n<div id=\"pv-flags\"><\/div>\n<p class=\"hint\">8枚とも「地色・型・色」のデータ表から同じ関数で生成しています。<\/p>\n<script>\n  const FLAGS=[\n    {code:\"C\",base:\"#fff\",kind:\"stripes-h\",ink:[\"#1d4f9c\",\"#c73e2e\",\"#1d4f9c\"]},\n    {code:\"H\",base:\"#fff\",kind:\"halves-v\",ink:\"#c73e2e\"},\n    {code:\"V\",base:\"#fff\",kind:\"saltire\",ink:\"#c73e2e\"},\n    {code:\"N\",base:\"#fff\",kind:\"checker\",ink:\"#1d4f9c\"},\n    {code:\"P\",base:\"#1d4f9c\",kind:\"center\",ink:\"#fff\"},\n    {code:\"O\",base:\"#f2c230\",kind:\"diagonal\",ink:\"#c73e2e\"},\n    {code:\"S\",base:\"#fff\",kind:\"center\",ink:\"#1d4f9c\"},\n    {code:\"X\",base:\"#fff\",kind:\"cross\",ink:\"#1d4f9c\"}\n  ];\n  function flagSvg(f){\n    const p=['<rect width=\"60\" height=\"40\" fill=\"'+f.base+'\"/>'];\n    if(f.kind===\"halves-v\")p.push('<rect x=\"30\" width=\"30\" height=\"40\" fill=\"'+f.ink+'\"/>');\n    if(f.kind===\"saltire\")p.push('<path d=\"M0 0 L60 40 M60 0 L0 40\" stroke=\"'+f.ink+'\" stroke-width=\"7\"/>');\n    if(f.kind===\"cross\")p.push('<rect x=\"25\" width=\"10\" height=\"40\" fill=\"'+f.ink+'\"/><rect y=\"15\" width=\"60\" height=\"10\" fill=\"'+f.ink+'\"/>');\n    if(f.kind===\"center\")p.push('<rect x=\"18\" y=\"9\" width=\"24\" height=\"22\" fill=\"'+f.ink+'\"/>');\n    if(f.kind===\"diagonal\")p.push('<path d=\"M0 40 L60 0 L60 40 Z\" fill=\"'+f.ink+'\"/>');\n    if(f.kind===\"stripes-h\")f.ink.forEach((c,i)=>p.push('<rect y=\"'+(8+i*8)+'\" width=\"60\" height=\"8\" fill=\"'+c+'\"/>'));\n    if(f.kind===\"checker\")for(let r=0;r<4;r++)for(let c=0;c<4;c++)if((r+c)%2===0)p.push('<rect x=\"'+(c*15)+'\" y=\"'+(r*10)+'\" width=\"15\" height=\"10\" fill=\"'+f.ink+'\"/>');\n    return '<svg viewBox=\"0 0 60 40\" role=\"img\" aria-label=\"信号旗 '+f.code+'\">'+p.join(\"\")+\"<\/svg>\";\n  }\n  document.getElementById(\"pv-flags\").innerHTML=FLAGS.map(f=>'<div class=\"pv-flag\">'+flagSvg(f)+\"<b>\"+f.code+\"<\/b><\/div>\").join(\"\");\n<\/script>",
+    "preview_height": 300,
+    "note": "データ側の色や型は自分の表からだけ引く（利用者入力をそのまま fill に流し込むと属性を抜け出せる）。role=\"img\" と aria-label で図案の意味を読み上げにも渡す。",
+    "desc": "信号旗26枚（信号旗帖）のような図案の一覧は、1枚ずつSVGを手書きせず「地色・模様の型・模様色」のデータ表から生成する。型は横縞・縦縞・十字・斜め・円など数種類に絞り、型ごとの描画関数が rect / path を組み立てる。図案の追加はデータ1行で済み、クイズの選択肢や一覧表示にも同じ生成関数を使い回せる。"
    }
   ]
  },
