@@ -1300,6 +1300,54 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 300,
     "note": "シードに注文IDを含めないと全注文が同じ並び方になる。並びが翌日も偶然同じになることはあるので、「必ず変わる」ことを前提にした文面は書かない。",
     "desc": "選択肢や部品棚の並びが固定だと、答えの位置を暗記できてしまう。かといって `Math.random()` で毎回変えると、再読み込みで引き直せてしまう。日付文字列と注文IDからシードを作り、決定的な擬似乱数で Fisher-Yates シャッフルすると、同じ日・同じ注文では常に同じ並び、翌日は変わる。部首帖の部品棚はこの形で、検証では全注文で翌日の並びが変わることを確かめた。"
+   },
+   {
+    "title": "条件クーポンは「買い足し損益」まで判定する",
+    "tags": [
+     "coupon",
+     "threshold",
+     "unit-price",
+     "shopping"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "function couponVerdict(total, threshold, discount) {\n  if (total >= threshold) return { state: \"applied\", need: 0, gain: discount };\n  const need = threshold - total;      // あといくら買えば届くか\n  const gain = discount - need;        // 買い足し額を差し引いた得\n  return { state: gain > 0 ? \"worth\" : \"not-worth\", need, gain };\n}\n// couponVerdict(2800, 3000, 300) -> worth（200円買い足して300円引かれる）\n// couponVerdict(2500, 3000, 300) -> not-worth（500円買い足して300円引きは損）",
+    "preview": "<style>\n  .pv-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}\n  .pv-row label{font-size:13px;font-weight:700;color:#26303c;display:grid;gap:4px}\n  .pv-row input{min-height:48px;width:110px;padding:8px 10px;border:1.5px solid #b9c6d8;border-radius:10px;font-size:16px}\n  .pv-btn{min-height:48px;padding:10px 16px;border-radius:10px;border:1.5px solid #b9c6d8;background:#fff;color:#26303c;font-weight:700;cursor:pointer}\n  #pv-out{font-weight:800;color:#26303c;line-height:1.6}\n  .hint{font-size:13px;color:#4a5a70;line-height:1.6}\n<\/style>\n<div class=\"pv-row\">\n  <label>いまの合計（円）<input id=\"pv-total\" type=\"number\" value=\"2800\" min=\"0\" step=\"100\"><\/label>\n  <label>条件（円以上）<input id=\"pv-th\" type=\"number\" value=\"3000\" min=\"0\" step=\"100\"><\/label>\n  <label>割引（円）<input id=\"pv-disc\" type=\"number\" value=\"300\" min=\"0\" step=\"50\"><\/label>\n  <button class=\"pv-btn\" id=\"pv-judge\" type=\"button\">判定する<\/button>\n<\/div>\n<p id=\"pv-out\" aria-live=\"polite\"><\/p>\n<p class=\"hint\">合計を2500円にすると「買い足しは損」に変わります。<\/p>\n<script>\n  function couponVerdict(total,threshold,discount){\n    if(total>=threshold)return{state:\"applied\",need:0,gain:discount};\n    const need=threshold-total,gain=discount-need;\n    return{state:gain>0?\"worth\":\"not-worth\",need:need,gain:gain};\n  }\n  function judge(){\n    const t=+document.getElementById(\"pv-total\").value||0;\n    const th=+document.getElementById(\"pv-th\").value||0;\n    const d=+document.getElementById(\"pv-disc\").value||0;\n    const v=couponVerdict(t,th,d),out=document.getElementById(\"pv-out\");\n    if(v.state===\"applied\")out.textContent=\"適用済み: \"+d+\"円引きが効いています。\";\n    else if(v.state===\"worth\")out.textContent=\"あと\"+v.need+\"円の買い足しで\"+d+\"円引き。差し引き\"+v.gain+\"円得です。\";\n    else out.textContent=\"あと\"+v.need+\"円買って\"+d+\"円引きは、差し引き\"+(-v.gain)+\"円の損です。\";\n  }\n  document.getElementById(\"pv-judge\").addEventListener(\"click\",judge);\n  judge();\n<\/script>",
+    "preview_height": 300,
+    "note": "買い足す品物そのものの価値は人によるので、判定文は「差し引き何円得／損」までにとどめ、買うべきとは言い切らない。ポイント還元は割引後の額にかかることが多いので、計算の順序を店の条件に合わせる。",
+    "desc": "「¥3,000以上で¥300引き」のような条件クーポンは、適用できるかどうかだけでは判断材料にならない。あと少しで届くときは、買い足す額と割引額を比べて「買い足しても得か」を出すと、値札の見かけに惑わされずに済む。割引帖では税込・税抜・ポイント還元をそろえた実質価格と単位あたり単価で比べ、条件クーポンにはこの判定を添えた。判定は3状態（適用済み／買い足しで得／買い足しは損）に分け、境界（ちょうど閾値・買い足し額＝割引額）を検証で押さえる。"
+   },
+   {
+    "title": "悪条件の累積は「効き始める段階」から進める",
+    "tags": [
+     "simulation",
+     "cumulative",
+     "threshold",
+     "penalty"
+    ],
+    "level": "工房流儀",
+    "lang": "js",
+    "code": "// progress: 0..1 の進み具合、lightHours: その日の光の時間\nfunction advanceLeggy(leggy, progress, lightHours) {\n  if (progress < 0.4) return leggy;              // まだ効かない段階\n  const shortage = Math.max(0, 6 - lightHours); // 6時間に足りない分\n  return leggy + shortage / 6 * 0.5;             // 不足に比例して累積\n}\n// 星は leggy >= 1.5 で1つ減らす。警告は leggy > 0 の時点で出す",
+    "preview": "<style>\n  .pv-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}\n  .pv-row label{font-size:13px;font-weight:700;color:#26303c}\n  .pv-row input[type=range]{min-height:48px;width:160px}\n  .pv-btn{min-height:48px;padding:10px 16px;border-radius:10px;border:1.5px solid #b9c6d8;background:#fff;color:#26303c;font-weight:700;cursor:pointer}\n  #pv-stem-wrap{height:90px;display:flex;align-items:flex-end;gap:16px}\n  #pv-stem{width:10px;background:#3d7a44;border-radius:5px 5px 0 0;transition:height .3s,background .3s}\n  #pv-out{font-weight:800;color:#26303c;line-height:1.6}\n  .hint{font-size:13px;color:#4a5a70;line-height:1.6}\n<\/style>\n<div class=\"pv-row\">\n  <label>光の時間 <span id=\"pv-light-val\">0<\/span>時間\n    <input id=\"pv-light\" type=\"range\" min=\"0\" max=\"12\" step=\"1\" value=\"0\">\n  <\/label>\n  <button class=\"pv-btn\" id=\"pv-day\" type=\"button\">1日進める<\/button>\n  <button class=\"pv-btn\" id=\"pv-reset\" type=\"button\">蒔き直す<\/button>\n<\/div>\n<div id=\"pv-stem-wrap\"><div id=\"pv-stem\" style=\"height:14px\"><\/div><p id=\"pv-out\" aria-live=\"polite\"><\/p><\/div>\n<p class=\"hint\">進み具合40%までは光0時間でも徒長しません。40%を過ぎてから暗い日が続くと茎が伸び、累積1.5で星が減ります。<\/p>\n<script>\n  let progress=0,leggy=0,days=0;\n  const light=document.getElementById(\"pv-light\");\n  function draw(){\n    document.getElementById(\"pv-light-val\").textContent=light.value;\n    const stem=document.getElementById(\"pv-stem\");\n    stem.style.height=(14+progress*40+leggy*22)+\"px\";\n    stem.style.background=leggy>=1.5?\"#b9c46a\":leggy>0?\"#7aa653\":\"#3d7a44\";\n    document.getElementById(\"pv-out\").textContent=\n      days+\"日目・進み具合\"+Math.round(progress*100)+\"%・徒長\"+leggy.toFixed(2)+\n      (leggy>=1.5?\"（星が1つ減ります）\":leggy>0?\"（徒長が始まっています）\":\"\");\n  }\n  light.addEventListener(\"input\",draw);\n  document.getElementById(\"pv-day\").addEventListener(\"click\",()=>{\n    days+=1;progress=Math.min(1,progress+0.25);\n    if(progress>=0.4)leggy+=Math.max(0,6-(+light.value))/6*0.5;\n    draw();\n  });\n  document.getElementById(\"pv-reset\").addEventListener(\"click\",()=>{progress=0;leggy=0;days=0;draw();});\n  draw();\n<\/script>",
+    "preview_height": 320,
+    "note": "罰の累積は「最適解が存在する」ことを探索で確かめてから入れる。発芽帖では全注文で星3つに届く条件が残ることを格子探索で確認し、暗闇放置では星が減ることも合わせて検証した。",
+    "desc": "シミュレーションで「光が足りないと徒長する」のような罰を入れるとき、最初から効かせると理不尽で、効かせないと最適解が一辺倒になる（発芽帖では光0時間が最適解になり、光スライダーが形骸化した）。効き始める段階（芽が伸び始める進み具合40%以降）を決め、それ以降だけ悪条件の不足分を累積し、累積量が閾値を超えたら星や評価を1つ下げる。警告は累積が始まった時点で出し、罰が確定する前に立て直せるようにする。"
+   },
+   {
+    "title": "カレンダー書き出し（.ics）はCRLFとエスケープを守る",
+    "tags": [
+     "ics",
+     "calendar",
+     "export",
+     "escape"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "function icsEscape(text) {\n  return String(text).replace(/\\\\/g, \"\\\\\\\\\").replace(/;/g, \"\\\\;\")\n    .replace(/,/g, \"\\\\,\").replace(/\\r?\\n/g, \"\\\\n\");\n}\nfunction buildIcs(events) { // events: [{uid, dateKey:\"2027-01-30\", summary}]\n  const lines = [\"BEGIN:VCALENDAR\", \"VERSION:2.0\", \"PRODID:-//workshop//cho//JA\"];\n  for (const ev of events) {\n    lines.push(\"BEGIN:VEVENT\", \"UID:\" + ev.uid,\n      \"DTSTART;VALUE=DATE:\" + ev.dateKey.replaceAll(\"-\", \"\"),\n      \"SUMMARY:\" + icsEscape(ev.summary), \"END:VEVENT\");\n  }\n  lines.push(\"END:VCALENDAR\");\n  return lines.join(\"\\r\\n\") + \"\\r\\n\"; // 改行はCRLF\n}",
+    "preview": "<style>\n  .pv-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}\n  .pv-row label{font-size:13px;font-weight:700;color:#26303c;display:grid;gap:4px}\n  .pv-row input{min-height:48px;padding:8px 10px;border:1.5px solid #b9c6d8;border-radius:10px;font-size:16px}\n  .pv-btn{min-height:48px;padding:10px 16px;border-radius:10px;border:1.5px solid #b9c6d8;background:#fff;color:#26303c;font-weight:700;cursor:pointer}\n  #pv-ics{background:#16283f;color:#e8f0fb;border-radius:10px;padding:12px;font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-all}\n  .hint{font-size:13px;color:#4a5a70;line-height:1.6}\n<\/style>\n<div class=\"pv-row\">\n  <label>品名（カンマ入り）<input id=\"pv-name\" type=\"text\" value=\"冷蔵庫, 観音開き\"><\/label>\n  <label>満了日<input id=\"pv-date\" type=\"date\" value=\"2027-03-01\"><\/label>\n  <button class=\"pv-btn\" id=\"pv-make\" type=\"button\">30日前の予定を作る<\/button>\n<\/div>\n<pre id=\"pv-ics\" aria-live=\"polite\"><\/pre>\n<p class=\"hint\">品名のカンマが「\\\\,」にエスケープされ、日付が満了30日前になっていることを見てください。<\/p>\n<script>\n  function icsEscape(t){return String(t).replace(/\\\\/g,\"\\\\\\\\\").replace(/;/g,\"\\\\;\").replace(/,/g,\"\\\\,\").replace(/\\r?\\n/g,\"\\\\n\");}\n  function make(){\n    const name=document.getElementById(\"pv-name\").value||\"品物\";\n    const parts=(document.getElementById(\"pv-date\").value||\"2027-03-01\").split(\"-\").map(Number);\n    const d=new Date(parts[0],parts[1]-1,parts[2]);d.setDate(d.getDate()-30);\n    const key=d.getFullYear()+String(d.getMonth()+1).padStart(2,\"0\")+String(d.getDate()).padStart(2,\"0\");\n    const lines=[\"BEGIN:VCALENDAR\",\"VERSION:2.0\",\"PRODID:-//workshop//cho//JA\",\n      \"BEGIN:VEVENT\",\"UID:hosho-sample@workshop\",\"DTSTART;VALUE=DATE:\"+key,\n      \"SUMMARY:\"+icsEscape(name+\" の保証満了まで30日\"),\"END:VEVENT\",\"END:VCALENDAR\"];\n    document.getElementById(\"pv-ics\").textContent=lines.join(\"\\r\\n\")+\"\\r\\n\";\n  }\n  document.getElementById(\"pv-make\").addEventListener(\"click\",make);\n  make();\n<\/script>",
+    "preview_height": 320,
+    "note": "1行が75オクテットを超える場合は折り返し（行頭に空白1つ）が必要。短い予定名にしておくか、書き出し前に長さを検証する。ダウンロードは Blob と URL.createObjectURL で行い、使い終わったら revokeObjectURL する。",
+    "desc": "期限や満了日をカレンダーへ渡す .ics は、テキストを組み立てるだけだが、改行は CRLF、値の中のカンマ・セミコロン・改行はバックスラッシュでエスケープ、という決まりを外すと取り込みで壊れる。保証帖では満了30日前の予定を書き出し、有効な保証だけを含め、UIDを品物IDから安定して作ることで再取り込みの重複を避けた。終日予定は `DTSTART;VALUE=DATE:20270130` の形で、日付はローカルの年月日から組み立てる。"
    }
   ]
  },
