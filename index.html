@@ -1396,6 +1396,54 @@ const CATEGORIES = /*__TECHNIQUES_DATA__*/[
     "preview_height": 360,
     "note": "奇点の条件は「図形が1つにつながっている」ことが前提。離れた部分があると奇点0個でも一筆では描けないので、生成時は連結も合わせて確かめる。行き止まりの判定は残りの線で奇点を数え直すとよい。",
     "desc": "一筆帖の注文は、描ける順番を先に決めて図形を作ることで「必ず描ける」ことを保証した。判定の理屈は単純で、つながった図形が一筆書きできるのは、線が奇数本集まる点（奇点）が0個か2個のときだけ。2個ならそのどちらかから描き始める必要があり、0個ならどこからでもよい。手がかりや行き止まり検出も同じ数え方で説明できる。注文生成では偶然に任せず、奇点の数を数えてから出題し、描けない図形（奇点4個以上）を「線を1本足して描けるようにする」上級注文に回す手もある。"
+   },
+   {
+    "title": "重ねるほど濃くなる量は 1-(1-a)^n で上限に近づける",
+    "tags": [
+     "simulation",
+     "color",
+     "saturation",
+     "math"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "// a: 1回で近づく割合(0..1)、n: 回数、戻り値 0..1\nconst depth = (a, n) => 1 - Math.pow(1 - a, n);\n// 目標 t に届く最小回数（a=0 や t>=1 は到達不能）\nfunction dipsNeeded(a, t) {\n  if (a <= 0 || t >= 1) return Infinity;\n  return Math.ceil(Math.log(1 - t) / Math.log(1 - a));\n}\ndepth(0.35, 1);      // 0.35\ndepth(0.35, 5);      // 約0.88\ndipsNeeded(0.35, 0.9); // 6回",
+    "preview": "<style>\n  .cloth{height:96px;border-radius:10px;border:1.5px solid #9db4cc;background:#f4efe2;transition:background .4s}\n  .row{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}\n  button{min-height:48px;padding:0 18px;border-radius:8px;border:1.5px solid #2b4a73;background:#2b4a73;color:#fff;font-size:15px;cursor:pointer}\n  button.ghost{background:#fff;color:#2b4a73}\n  .num{font-variant-numeric:tabular-nums;font-weight:700}\n<\/style>\n<div class=\"cloth\" id=\"cloth\"><\/div>\n<div class=\"row\">\n  <button id=\"dip\" type=\"button\">浸す（1回で35%近づく）<\/button>\n  <button id=\"reset\" type=\"button\" class=\"ghost\">真っさらに<\/button>\n  <span>回数 <span class=\"num\" id=\"n\">0<\/span> ／ 濃さ <span class=\"num\" id=\"d\">0%<\/span><\/span>\n<\/div>\n<p class=\"hint\">浸すほど濃くなりますが、増え方はだんだん小さくなり、100%は超えません。90%には6回必要です。<\/p>\n<script>\n  let n = 0;\n  const cloth = document.getElementById('cloth');\n  function render() {\n    const d = 1 - Math.pow(0.65, n);\n    // 生成り(244,239,226)から濃紺(24,44,84)へ補間\n    const c = [244, 239, 226].map((v, i) => Math.round(v + ([24, 44, 84][i] - v) * d));\n    cloth.style.background = 'rgb(' + c.join(',') + ')';\n    document.getElementById('n').textContent = n;\n    document.getElementById('d').textContent = Math.round(d * 100) + '%';\n  }\n  document.getElementById('dip').addEventListener('click', () => { n++; render(); });\n  document.getElementById('reset').addEventListener('click', () => { n = 0; render(); });\n  render();\n<\/script>",
+    "preview_height": 300,
+    "note": "色そのものを補間するときは、濃さ d を線形補間の係数に使う。a が条件で変わる場合は回数ではなく「残り」を状態として持ち、残り *= (1-a) と更新する。",
+    "desc": "藍帖の重ね染めは、1回で付く濃さに上限を入れて「何度も浸す」必然を作った。単純な足し算だと数回で最大値に張り付き、後半の操作が無意味になる。1回で残りの (1-a) 倍だけ近づく形にすると、最初は大きく、後半は少しずつ濃くなり、上限を超えない。染め・塗り・学習の習熟・汚れの蓄積など「重ねるほど効くが頭打ちになる」量はこの形が自然で、a を素材や条件で変えれば個性も出せる。目標値までの必要回数は対数で逆算できるので、注文の達成可能性も事前に検証できる。"
+   },
+   {
+    "title": "2つのベクトルの合成は成分に分けて atan2 で角度に戻す",
+    "tags": [
+     "vector",
+     "math",
+     "simulation",
+     "sailing"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "// 向きは「北=0、時計回り」の度。成分は x=東, y=北\nconst toXY = (speed, deg) => {\n  const r = deg * Math.PI / 180;\n  return { x: speed * Math.sin(r), y: speed * Math.cos(r) };\n};\nconst fromXY = ({ x, y }) => ({\n  speed: Math.hypot(x, y),\n  deg: (Math.atan2(x, y) * 180 / Math.PI + 360) % 360,\n});\n// 見かけの風 = 真風 − 艇の速度（風の来る向きで表す場合は符号を反転）\nfunction apparentWind(trueWind, boat) {\n  const w = toXY(trueWind.speed, trueWind.fromDeg);\n  const b = toXY(boat.speed, boat.headingDeg);\n  return fromXY({ x: w.x - b.x, y: w.y - b.y });\n}",
+    "preview": "<style>\n  .row{display:flex;gap:14px;align-items:center;margin:10px 0;flex-wrap:wrap}\n  label{font-size:14px} input[type=range]{width:150px;min-height:48px}\n  .num{font-variant-numeric:tabular-nums;font-weight:700}\n  svg{background:#f7f3e8;border:1.5px solid #cbbfa3;border-radius:10px}\n<\/style>\n<div class=\"row\">\n  <label>真風の速さ <input id=\"ws\" type=\"range\" min=\"0\" max=\"20\" value=\"12\"> <span class=\"num\" id=\"wsv\">12<\/span>kt<\/label>\n  <label>艇速 <input id=\"bs\" type=\"range\" min=\"0\" max=\"12\" value=\"6\"> <span class=\"num\" id=\"bsv\">6<\/span>kt<\/label>\n<\/div>\n<svg id=\"cv\" width=\"300\" height=\"170\" viewBox=\"0 0 300 170\" role=\"img\" aria-label=\"真風と見かけの風の矢印\">\n  <line id=\"boat\" x1=\"60\" y1=\"140\" x2=\"60\" y2=\"90\" stroke=\"#8a6d3b\" stroke-width=\"4\" marker-end=\"url(#ah)\"/>\n  <line id=\"tw\" x1=\"150\" y1=\"30\" x2=\"150\" y2=\"110\" stroke=\"#2b4a73\" stroke-width=\"3\" marker-end=\"url(#ah)\"/>\n  <line id=\"aw\" x1=\"230\" y1=\"30\" x2=\"230\" y2=\"110\" stroke=\"#b03a2e\" stroke-width=\"3\" marker-end=\"url(#ah)\"/>\n  <defs><marker id=\"ah\" markerWidth=\"8\" markerHeight=\"8\" refX=\"4\" refY=\"4\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" fill=\"context-stroke\"/><\/marker><\/defs>\n  <text x=\"34\" y=\"162\" font-size=\"12\">艇（北へ）<\/text>\n  <text x=\"124\" y=\"162\" font-size=\"12\">真風（北から）<\/text>\n  <text x=\"196\" y=\"162\" font-size=\"12\">見かけの風<\/text>\n<\/svg>\n<p>見かけの風: <span class=\"num\" id=\"out\"><\/span><\/p>\n<p class=\"hint\">艇が北へ進むほど、見かけの風は強くなります。成分に分けて引くのが要点です。<\/p>\n<script>\n  const $ = id => document.getElementById(id);\n  function render() {\n    const w = +$('ws').value, b = +$('bs').value;\n    $('wsv').textContent = w; $('bsv').textContent = b;\n    // 真風は北から南へ (0,-w)、艇は北へ (0,b)。見かけ = 真風 - 艇速ベクトル = (0,-(w+b))\n    const aw = Math.hypot(0, -(w + b));\n    $('out').textContent = aw.toFixed(1) + 'kt（真風 ' + w + 'kt + 艇速 ' + b + 'kt）';\n    $('tw').setAttribute('y2', 30 + w * 4);\n    $('aw').setAttribute('y2', 30 + Math.min(aw * 4, 125));\n    $('boat').setAttribute('y2', 140 - b * 5);\n  }\n  $('ws').addEventListener('input', render);\n  $('bs').addEventListener('input', render);\n  render();\n<\/script>",
+    "preview_height": 330,
+    "note": "「風の来る向き」と「風の行く向き」は180度違う。どちらで持つかを変数名（fromDeg など）に明記し、変換は表示の直前だけにする。",
+    "desc": "帆帖の見かけの風は、真風と艇の速度という2つのベクトルの差だった。速さと角度のまま足し引きすると符号を間違えやすい（実際に検証で2件発見した）。成分（x, y）に分けて足し引きし、最後に Math.hypot で速さ、Math.atan2 で角度に戻すと、向きの約束を1か所に閉じ込められる。角度は「北から時計回り」か「x軸から反時計回り」かを決めて変換関数を1つだけ置き、画面表示と計算で混ぜない。既知の答え（真追い風では真風−艇速、真横では斜辺）でテストを書くと符号ミスがすぐ見つかる。"
+   },
+   {
+    "title": "2つの制約の差し引きで、確実な手だけを提示する",
+    "tags": [
+     "puzzle",
+     "logic",
+     "subset",
+     "hint"
+    ],
+    "level": "応用",
+    "lang": "js",
+    "code": "// 制約: { cells: Set<id>, mines: 残り機雷数 }\nfunction derive(a, b) { // a ⊆ b のとき差し引き制約を返す\n  if (![...a.cells].every(c => b.cells.has(c))) return null;\n  const diff = new Set([...b.cells].filter(c => !a.cells.has(c)));\n  if (!diff.size) return null;\n  return { cells: diff, mines: b.mines - a.mines };\n}\nfunction certainMoves(constraints) {\n  const all = [...constraints];\n  for (const a of constraints) for (const b of constraints) {\n    if (a === b) continue;\n    const d = derive(a, b);\n    if (d) all.push(d);\n  }\n  const safe = new Set(), mines = new Set();\n  for (const c of all) {\n    if (c.mines === 0) c.cells.forEach(x => safe.add(x));\n    if (c.mines === c.cells.size) c.cells.forEach(x => mines.add(x));\n  }\n  return { safe, mines };\n}",
+    "preview": "<style>\n  .board{display:grid;grid-template-columns:repeat(5,52px);gap:6px;margin:10px 0}\n  .cell{height:52px;border-radius:8px;border:1.5px solid #9db4cc;background:#dbe7f5;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center}\n  .cell.open{background:#fff}\n  .cell.safe{outline:3px solid #2e7d4f;outline-offset:1px}\n  .cell.mine{outline:3px solid #b03a2e;outline-offset:1px}\n  button{min-height:48px;padding:0 18px;border-radius:8px;border:1.5px solid #2b4a73;background:#2b4a73;color:#fff;font-size:15px;cursor:pointer}\n<\/style>\n<div class=\"board\" id=\"board\" aria-label=\"掃海の盤面の例\"><\/div>\n<button id=\"hint\" type=\"button\">手がかりを出す<\/button>\n<p id=\"msg\">左の数字「1」の周り3マスと、右の数字「1」の周り5マス（うち3マスは共通）。単独では決まりません。<\/p>\n<script>\n  // 上段が未開マス a b c d e、下段に数字 1（a,b,c を見る）と 2（a,b,c,d,e を見る）\n  const cells = ['a', 'b', 'c', 'd', 'e'];\n  const board = document.getElementById('board');\n  cells.forEach(id => {\n    const d = document.createElement('div');\n    d.className = 'cell'; d.id = 'cell-' + id; d.textContent = '?';\n    board.appendChild(d);\n  });\n  ['', '1', '', '1', ''].forEach(t => {\n    const d = document.createElement('div');\n    d.className = 'cell open'; d.textContent = t;\n    board.appendChild(d);\n  });\n  document.getElementById('hint').addEventListener('click', () => {\n    // 差し引き: {a,b,c,d,e}=1 から {a,b,c}=1 を引くと {d,e}=0\n    ['d', 'e'].forEach(id => document.getElementById('cell-' + id).classList.add('safe'));\n    document.getElementById('msg').textContent =\n      '差し引き: 右の「1」の5マスから左の「1」の3マスを引くと、d・e の機雷は 1−1=0 個。緑の枠は確実に安全です。';\n  });\n<\/script>",
+    "preview_height": 320,
+    "note": "制約の集合は毎回作り直し、旗の分を残り機雷数から引くのを忘れない。差し引きは1段で十分なことが多く、深く回すと計算が膨らむので上限を決める。",
+    "desc": "掃海帖の「手がかり」は、開いた数字（周りの未開マスに機雷が何個あるか）という制約の集合から、確実に言えるマスだけを理由つきで1つ提示する。基本は「残り機雷数0なら全部安全」「残り＝未開数なら全部機雷」。もう一段は部分集合の差し引きで、制約Aのマス集合が制約Bに含まれるとき、B−A のマスには機雷が (Bの残り − Aの残り) 個ある、という新しい制約を作れる。これを繰り返すと、単独では分からない局面でも確実な手が出る。未開の配置そのものは覗かないので、手がかりが「答えの漏洩」にならない。確実な手がない局面では正直にそう言う。"
    }
   ]
  },
